@@ -84,6 +84,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:4px 0;font-si
 .confetti{position:fixed;top:-12px;width:8px;height:8px;z-index:999;pointer-events:none;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
 @media(max-width:900px){main.game{grid-template-columns:minmax(0,1fr);position:relative}.game aside{display:none}main.game.open{grid-template:auto/1fr;height:auto}.open aside{display:block}.open .mid{order:-1;height:85dvh}.ctl .more{display:block!important}.rank-grid{grid-template-columns:1fr}}
+
+.debuff{display:inline-block;font-size:.72rem;background:rgba(255,107,117,.18);border:1px solid var(--down);color:#ffb3b8;padding:2px 6px;border-radius:99px;margin:2px 2px 0 0}
+.rival-box{font-size:.82rem;display:flex;justify-content:space-between;align-items:center}
+.spark{width:100%;height:56px;display:block;margin-top:4px;background:rgba(255,255,255,.02);border-radius:4px}
 </style>
 </head>
 <body><main id="app"></main>
@@ -237,7 +241,8 @@ const WAYS=[
 {n:'창업',need:5e4,d:'5억 원부터',o:[[.08,20,'서비스가 터졌다. 투자사가 줄을 선다.'],[.17,4,'흑자 전환에 성공했다.'],[.35,1.1,'근근이 버텼다.'],[.4,.3,'폐업 신고서를 냈다.']]},
 {n:'벤처 투자',need:1e6,d:'100억 원부터',o:[[.1,15,'초기에 넣은 회사가 유니콘이 됐다.'],[.3,2.5,'포트폴리오가 선방했다.'],[.35,1,'본전이다.'],[.25,.4,'줄줄이 폐업했다.']]},
 {n:'기업 인수합병',need:1e7,d:'1,000억 원부터',o:[[.25,4,'인수한 회사가 부활했다.'],[.5,1.7,'구조조정 없이 실적을 올렸다.'],[.25,.5,'숨은 부실이 터졌다.']]},
-{n:'AI·우주 산업 베팅',need:1e9,d:'10조 원부터',o:[[.25,6,'인류의 판도를 바꿨다.'],[.45,2,'시장을 선점했다.'],[.3,.5,'로켓이 발사대에서 터졌다.']]}];
+{n:'AI·우주 산업 베팅',need:1e9,d:'10조 원부터',o:[[.25,6,'인류의 판도를 바꿨다.'],[.45,2,'시장을 선점했다.'],[.3,.5,'로켓이 발사대에서 터졌다.']]},
+{n:'인버스/숏 베팅',d:'폭락장에 베팅하는 역발상 투자',o:[[.22,3.2,'폭락장이 터졌다! 숏 포지션 대박.'],[.3,1.25,'단기 조정을 정확히 맞혔다.'],[.48,.55,'불장에 숏 쳤다가 뚝배기가 깨졌다.']]}];
 
 let S=null,paused=false,speed=1,pendingMsg=null;
 const BEAT=900000/(67*4);
@@ -278,12 +283,25 @@ function grantBadge(name){
     add(`🏅 업적 달성: [${name}]`,0,1);
   }
 }
+function rivalAsset(age){
+  const steps=[[23,500],[28,4500],[35,18000],[42,45000],[50,95000],[60,160000],[75,240000],[90,300000]];
+  let v=steps[0][1];
+  for(const [a,m] of steps){ if(age>=a) v=m; }
+  return v;
+}
+function rivalJob(age){
+  return age<28?'대기업 사원':age<35?'대기업 대리':age<42?'대기업 과장':age<50?'대기업 부장':age<60?'임원':'은퇴 자산가';
+}
 function checkBadges(){
   if((S.props||[]).length>=5)grantBadge('강남 건물주');
   if((S.scamCnt||0)>=3)grantBadge('리딩방 피해자');
   if((S.holdYears||0)>=10)grantBadge('존버는 승리한다');
   if((S.coinProfit||0)>=18000)grantBadge('코인 광인');
   if(S.peak>=1e7 && !S.boomDone){S.boomDone=true;triggerShake();fireConfetti();sfxJackpot();grantBadge('자산 1,000억 클럽')}
+  if(S.peak>=1e7 && (S.debt||0)>0)grantBadge('빚으로 1,000억');
+  if(S.age>=50 && !S.everDebt)grantBadge('무대출 50세 돌파');
+  const rMoney=rivalAsset(S.age);
+  if(S.money>rMoney && !S.beatRival){S.beatRival=true;grantBadge('동창 김철수 추월');add('🎉 동창 김철수의 자산을 추월했다!',0,1);}
   if(S.money>=GOAL)grantBadge('워랜버핏 등극');
 }
 
@@ -306,9 +324,10 @@ d:['기부 제안','재단을 세워 달라는 편지가 왔다.',['재단을 �
 r:['은퇴 권유','가족이 이제 그만 쉬라고 한다.',['끝까지 현역이다',.5,1.4,.7,'노익장을 과시했다.','감이 예전 같지 않았다.'],['천천히 내려놓는다',1,1.02,1,'마음이 편해졌다.','']],
 tax:['국세청 세무조사','자산 규모가 커지며 종합소득세 및 세무조사 통지서가 날아왔다.',['성실 납부한다',1,.85,1,'세금을 내고 마음의 평화를 얻었다.',''],['세무사를 선임해 대응한다',.55,.97,.78,'절세에 성공했다!','추징금 폭탄을 맞았다.']],
 divorce:['이혼 소송 위기','배우자가 재산 분할을 요구하며 소장을 보냈다.',['원만히 합의한다',1,.82,1,'큰돈은 나갔지만 빠르게 정리했다.',''],['끝까지 법정 싸움한다',.45,.96,.7,'승소해 재산을 지켰다!','거액의 재산을 분할해 줬다.']],
-friend:['지인의 거액 부탁','오랜 친구가 사업이 망했다며 큰돈을 빌려달라고 한다.',['빌려준다',.25,1.25,.8,'친구가 재기해 이자까지 쳐서 갚았다!','친구가 연락을 끊고 잠적했다.'],['단호히 거절한다',1,1,1,'우정은 잃었지만 시드는 지켰다.','']]
+friend:['지인의 거액 부탁','오랜 친구가 사업이 망했다며 큰돈을 빌려달라고 한다.',['빌려준다',.25,1.25,.8,'친구가 재기해 이자까지 쳐서 갚았다!','친구가 연락을 끊고 잠적했다.'],['단호히 거절한다',1,1,1,'우정은 잃었지만 시드는 지켰다.','']],
+insider:['은밀한 내부자 찌라시','정체불명의 지인이 "다음 분기에 바이오·코인이 폭등한다"며 귀띔한다.',['거액을 베팅한다',.38,2.4,.55,'찌라시가 진짜였다! 폭발적인 수익을 거뒀다.','함정이었다. 설거지 물량을 그대로 받았다.'],['무시하고 지나간다',1,1,1,'위험한 정보에는 손을 대지 않았다.','']]
 };
-const RANDOM=['tax','friend'];
+const RANDOM=['tax','friend','insider'];
 const AT={24:'j',27:'l',31:'m',35:'h',39:'w',45:'p',51:'g',57:'c',66:'d',76:'r'};
 
 function setMsg(text,d=0,t=0){pendingMsg=[S.age,SEASON[S.q],text,Math.round(d),t]}
@@ -322,7 +341,7 @@ function over(){const dead=S.hp<=0?'몸이 버티지 못했다.':S.joy<=0?'웃�
  else if(S.broke>3){sfxBad();S.end=['개인회생 엔딩','네 번째 빈 통장 앞에서 투자 앱을 지웠다.'];saveRank(S.name||'김백수',S.age,S.peak,false,S.money,false);}
  else if(S.age>=90){S.end=[`${title(S.money)} 엔딩`,`90세, 긴 투자 인생을 마쳤다. 남은 자산은 ${won(S.money)}.`];saveRank(S.name||'김백수',S.age,S.peak,false,S.money,false);}}
 
-const SKILL=['금융지식','종목분석','코인감각','인맥','사기감별','경영력','투자안목','협상력','미래통찰'];
+const SKILL=['금융지식','종목분석','코인감각','인맥','사기감별','경영력','투자안목','협상력','미래통찰','역발상'];
 const RATE=[10,20,30,50,70,80,90,100];
 const ITEMS=[
 ['최신 스마트폰',150,'종목분석·코인감각 +5',[1,2],5,0,0,0,0],
@@ -454,6 +473,9 @@ function ensure(){
  if(!S.debt)S.debt=0;
  if(!S.loanCnt)S.loanCnt=0;
  if(!S.name)S.name='김백수';
+ if(!S.hist)S.hist=[S.money];
+ if(!S.debuffs)S.debuffs=[];
+ if(S.everDebt===undefined)S.everDebt=(S.debt||0)>0;
 }
 
 function market(){
@@ -496,7 +518,13 @@ function step(){
  pendingMsg=null;
  market();invest();realEstateTick();debtTick();
  // 50세 이전 기본 소모 완화 (최소 50대 생존 밸런스)
- stat(S.age<50?-1.2:-3.2,-1.2,1.5,-0.9);
+ const debuffSt = (S.debuffs||[]).length * 1.2;
+ stat(S.age<50?-1.2:-3.2,-1.2,1.5+debuffSt,-0.9);
+ if((S.debt||0)>0)S.everDebt=true;
+ if((S.loanCnt||0)>=3 && !(S.debuffs||[]).includes('도박 중독')){S.debuffs.push('도박 중독');add('⚠️ 상태 이상 발생: [도박 중독] (심리상담/템플스테이로 치료)',0,-1);}
+ if(S.st>=75 && !(S.debuffs||[]).includes('불면증')){S.debuffs.push('불면증');add('⚠️ 상태 이상 발생: [불면증] (종합검진/템플스테이로 치료)',0,-1);}
+ S.hist.push(Math.round(S.money));
+ if(S.hist.length>60)S.hist.shift();
  S.bought.forEach(n=>stat(...ITEMS[n].slice(5)));
  if(S.money<100&&!S.pay&&(!S.props||!S.props.length)){S.broke++;change(S.money+1500,'통장이 바닥나 물류센터에서 시드를 다시 모았다.')}
  if(!pendingMsg&&Math.random()<.45){const life=LIFE.filter(x=>S.age>=x[0]).pop()[1],rich=RICH.filter(r=>S.money>=r[0]).pop();
@@ -644,17 +672,27 @@ function draw(){ensure();
  q('pause').textContent=paused?'▶':'❚❚';
  q('sfx-btn').textContent=sfxOn?'🔊':'🔇';
  drawRealEstate();drawDebt();
+ const rb=q('rival-panel');
+ if(rb){const rv=rivalAsset(S.age);rb.innerHTML=`<div class="rival-box"><span>${rivalJob(S.age)}</span><b class="${S.money>=rv?'up':'down'}">${won(rv)}</b></div><small>${S.money>=rv?'내가 앞서고 있다!':'추월까지 '+won(rv-S.money)}</small>`;}
+ const db=q('debuff-box');
+ if(db){db.innerHTML=(S.debuffs||[]).map(x=>`<span class="debuff">⚠ ${x}</span>`).join('');}
+ const sb=q('spark-box');
+ if(sb && S.hist && S.hist.length>1){
+   const max=Math.max(...S.hist,1), min=Math.min(...S.hist,0), span=Math.max(1,max-min);
+   const pts=S.hist.map((v,i)=>`${(i/(S.hist.length-1)*240).toFixed(1)},${(50-(v-min)/span*44).toFixed(1)}`).join(' ');
+   sb.innerHTML=`<svg class="spark" viewBox="0 0 240 56" preserveAspectRatio="none"><polyline fill="none" stroke="var(--brand)" stroke-width="2" points="${pts}"/></svg>`;
+ }
  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===speed));
  let age=0,n=0;q('feed').innerHTML=S.log.slice().reverse().map(l=>{let h='';if(l[0]!==age){age=l[0];n=0;h=`<h3>${age}세</h3>`}
   const c=l[3]>0?'up':l[3]<0?'down':'';return h+`<div class="ln"><small>${++n}</small><p><span class="${c}">${l[2]}${l[3]?` <b>${l[3]>0?'+':'−'}${won(Math.abs(l[3]))}</b>`:''}</span></p></div>`}).join('');
  q('feed').scrollTop=q('feed').scrollHeight}
 
-function play(){$.className='game';$.innerHTML=`<aside class="l"><section class="card who"><div id="avatar-box"></div><div><h2 id="char-name"></h2><dl id="info"></dl></div></section><section class="card"><dl id="bank"></dl></section><section class="card"><b>대출 / 레버리지</b><div id="debt-panel"></div></section><section class="card"><b>부동산 투자</b><div id="re-panel"></div></section><section class="card"><b>내 투자</b><dl id="port"></dl></section><section class="card" id="stats"></section></aside>
+function play(){$.className='game';$.innerHTML=`<aside class="l"><section class="card who"><div id="avatar-box"></div><div><h2 id="char-name"></h2><dl id="info"></dl></div></section><section class="card"><dl id="bank"></dl><div id="debuff-box"></div></section><section class="card"><b>라이벌 · 동창 김철수</b><div id="rival-panel"></div></section><section class="card"><b>대출 / 레버리지</b><div id="debt-panel"></div></section><section class="card"><b>부동산 투자</b><div id="re-panel"></div></section><section class="card"><b>내 투자</b><dl id="port"></dl></section><section class="card" id="stats"></section></aside>
  <div class="mid"><header><div class="top"><span class="big" id="who"></span><span><b id="tt"></b><br><small id="plan"></small></span><span class="big r" id="money"></span></div><div class="track"><b id="fill"></b></div><div class="seasons">${SEASON.map((n,i)=>`<span id="l${i}">${n}</span>`).join('')}</div>
  <div class="news-bar" id="news-bar"></div>
  <div class="ctl"><button id="pause" data-a="pause" aria-label="재생/멈춤"></button>${[1,2,4,8].map(s=>`<button data-s="${s}" data-a="spd${s}">${s}배</button>`).join('')}<button id="sfx-btn" data-a="sfx" style="max-width:44px">🔊</button><button class="more" data-a="info">내 정보</button></div></header>
  <div id="feed"></div><div id="ask"></div></div>
- <aside class="r2"><section class="card"><b>주식 시세</b> <small>상승률 순</small><dl id="board-stock"></dl></section><section class="card"><b>코인 시세</b> <small>상승률 순</small><dl id="board-coin"></dl></section><section class="card"><b>업적 (뱃지)</b><div class="badges" id="badges"></div></section><section class="card"><b>투자 능력</b><div id="skill"></div></section><section class="card"><b>아이템</b><br><small id="items"></small></section><section class="card"><b>인생 지도</b> <small>한 칸 1년</small><div id="map"></div></section></aside>`;
+ <aside class="r2"><section class="card"><b>주식 시세</b> <small>상승률 순</small><dl id="board-stock"></dl></section><section class="card"><b>코인 시세</b> <small>상승률 순</small><dl id="board-coin"></dl></section><section class="card"><b>업적 (뱃지)</b><div class="badges" id="badges"></div></section><section class="card"><b>투자 능력</b><div id="skill"></div></section><section class="card"><b>아이템</b><br><small id="items"></small></section><section class="card"><b>자산 성장 그래프</b><div id="spark-box"></div></section><section class="card"><b>인생 지도</b> <small>한 칸 1년</small><div id="map"></div></section></aside>`;
  acc=0;draw();ask();bar()}
 
 let acc=0,last=Date.now();
@@ -728,7 +766,7 @@ $.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.datase
  else if(a.startsWith('tk')){const n=+a.slice(2),k=TK[n][1],l=S.dpick[k];if(l.includes(n)){if(l.length>1)S.dpick[k]=l.filter(x=>x!==n)}else if(l.length<3)l.push(n);ask()}
  else if(a.startsWith('keep')){S.hold=+a.slice(4);S.ask=null;add(`지금 투자를 ${S.hold}년 더 이어가기로 했다.`);ask()}
  else if(a==='confirm'){S.pick={1:[...S.dpick[1]],2:[...S.dpick[2]]};S.port=Object.entries(S.draft).map(([i,p])=>({i:+i,p}));S.hold=1;S.ask=null;add('방침: '+S.port.map(x=>WAYS[x.i].n+' '+x.p+'%').join(', '));ask()}
- else if(a.startsWith('act')){const t=ACTS[+a.slice(3)];change(S.money-t[1],t[0]+'(으)로 올해를 챙겼다.');flushMsg();stat(...t.slice(2));S.acted=+S.acted+1;ask()}
+ else if(a.startsWith('act')){const idx=+a.slice(3),t=ACTS[idx];change(S.money-t[1],t[0]+'(으)로 올해를 챙겼다.');flushMsg();stat(...t.slice(2));S.acted=+S.acted+1;if((idx===7||idx===13||idx===14)&&(S.debuffs||[]).length){S.debuffs=[];grantBadge('멘탈 회복');add('✨ 상태 이상(불면증/도박 중독)이 완치됐다!',0,1);}ask()}
  else if(a.startsWith('buy')){const n=+a.slice(3),t=ITEMS[n];change(S.money-t[1],t[0]+' 구입.');flushMsg();S.bought.push(n);t[3].forEach(i=>S.sk[i]=Math.min(30,(S.sk[i]||0)+t[4]));S.itemBought=1;ask()}
  else if(a==='next'){S.ask=S.hold<=0?'way':null;S.draft={};over();ask();scrollTo(0,0)}
  else if(a.startsWith('ev')){const id=S.ask,k=+a.slice(2),c=EV[id][k+2],prob=id==='j'?jobOdds(k):c[1],ok=Math.random()<prob;
