@@ -88,6 +88,47 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:4px 0;font-si
 .debuff{display:inline-block;font-size:.72rem;background:rgba(255,107,117,.18);border:1px solid var(--down);color:#ffb3b8;padding:2px 6px;border-radius:99px;margin:2px 2px 0 0}
 .rival-box{font-size:.82rem;display:flex;justify-content:space-between;align-items:center}
 .spark{width:100%;height:56px;display:block;margin-top:4px;background:rgba(255,255,255,.02);border-radius:4px}
+
+/* ===== 엔딩 결산서 전용 스타일 (공식 증명서 레이아웃) ===== */
+main.end-page{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+.doc-sheet{background:#f7f6f2;color:#1f2421;border-radius:8px;overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.45);border:1px solid #dfddd4;font-family:'IBM Plex Sans KR',sans-serif}
+.doc-head{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;color:#fff;background:#7c1931}
+.doc-head.win{background:#1d6b43}
+.doc-head.norm{background:#2d3c37}
+.doc-head b{font-size:1.05rem;letter-spacing:-.02em}
+.doc-head span{font-family:monospace;font-size:.82rem;opacity:.9}
+.doc-body{padding:30px 32px 28px}
+.doc-label{font-size:.75rem;color:#6f7570;margin-bottom:2px}
+.doc-name{font-family:'Black Han Sans',sans-serif;font-size:2.4rem;color:#141816;line-height:1.15;margin:0 0 12px}
+.doc-story{font-size:.98rem;line-height:1.65;color:#2b312d;margin:0 0 8px}
+.doc-sub{font-size:.83rem;color:#6f7570;margin:0 0 22px;line-height:1.5}
+.doc-hr{border:0;border-top:1px solid #dfddd4;margin:18px 0}
+.doc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px;padding:6px 0}
+.doc-cell small{display:block;font-size:.72rem;color:#6f7570;margin-bottom:3px}
+.doc-cell b{display:block;font-size:.96rem;color:#171c19;font-weight:700;word-break:keep-all}
+.doc-chart-wrap{background:#eeede7;border:1px solid #e2e0d7;border-radius:6px;padding:14px 16px 10px;margin:18px 0 14px;text-align:center}
+.doc-chart-wrap svg{width:100%;height:110px;display:block}
+.doc-chart-cap{font-size:.76rem;color:#5f6660;margin-top:6px}
+.doc-banner{background:#eef3ee;border-left:3px solid #2fa368;padding:10px 14px;font-size:.86rem;color:#233329;margin:14px 0 18px;border-radius:0 4px 4px 0;line-height:1.5}
+.doc-banner.bad{background:#f7ecee;border-left-color:#8b1d30;color:#4a1d26}
+.doc-sec-title{font-size:.78rem;font-weight:700;color:#4d544f;margin:18px 0 6px}
+.doc-list{border-top:1px solid #dfddd4}
+.doc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid #e7e5dc;font-size:.86rem}
+.doc-row b{color:#1b211d}.doc-row span{color:#666d68;text-align:right;font-size:.8rem}
+.doc-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;flex-wrap:wrap}
+.doc-actions button{width:auto;min-width:130px;text-align:center;margin:0;padding:11px 18px;border-radius:6px;font-weight:700;font-size:.9rem}
+.doc-btn-sub{background:#fff;color:#1f2421;border:1px solid #c9c7bd}
+.doc-btn-sub:hover{border-color:#7c1931;color:#7c1931}
+.doc-btn-main{background:#7c1931;color:#fff;border:1px solid #7c1931}
+.doc-btn-main.win{background:#1d6b43;border-color:#1d6b43}
+.doc-btn-main.norm{background:#2d3c37;border-color:#2d3c37}
+.doc-btn-main:hover{opacity:.92}
+@media(max-width:680px){
+  .doc-body{padding:20px 18px}
+  .doc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doc-actions{justify-content:stretch}
+  .doc-actions button{flex:1}
+}
 </style>
 </head>
 <body><main id="app"></main>
@@ -572,9 +613,99 @@ function endComment(){
   return `평범하게 시작해 끝까지 버텨낸 ${S.name}의 90년 투자 기록.`;
 }
 
+
+function renderEnd(){
+  ensure();
+  const isWin = S.money >= GOAL;
+  const isBad = S.end[0].includes('사망') || S.end[0].includes('개인회생');
+  const headCls = isWin ? 'win' : isBad ? '' : 'norm';
+  const docTitle = isWin ? '세계 1위 부자 등극 증명서' : S.end[0].includes('사망') ? '투자 인생 사망 신고서' : S.end[0].includes('개인회생') ? '개인회생 결산 보고서' : '투자 인생 결산 보고서';
+  const docNo = `No. WB-${new Date().getFullYear()}-${String(S.age).padStart(2,'0')}${String(Math.floor(Math.abs(S.peak))%999999).padStart(6,'0')}`;
+  const roi = Math.round((S.peak / 2000 - 1) * 100).toLocaleString();
+  const rv = rivalAsset(S.age);
+  const rvText = S.money >= rv ? `승리 (${won(S.money - rv)} 우위)` : `패배 (${won(rv - S.money)} 차이)`;
+  const loveText = S.married ? '기혼' : S.love ? '연애 중' : '미혼';
+  const propCnt = (S.props || []).length;
+  const badgeList = S.badges || [];
+  const hist = (S.hist && S.hist.length > 1) ? S.hist : [2000, Math.max(0, Math.round(S.money))];
+  const maxV = Math.max(...hist, 1), minV = Math.min(...hist, 0), span = Math.max(1, maxV - minV);
+  const strokeColor = isWin ? '#1d6b43' : isBad ? '#7c1931' : '#2d3c37';
+  const pts = hist.map((v,i)=>`${(i/(hist.length-1)*720).toFixed(1)},${(98-(v-minV)/span*86).toFixed(1)}`).join(' ');
+  const fillPts = `0,104 ${pts} 720,104`;
+
+  // 최근 주요 기록 4개 추출
+  const notable = (S.log || []).filter(l=>l[3]!==0 || String(l[2]).includes('업적') || String(l[2]).includes('추월')).slice(0,4);
+  const rowsHtml = notable.length
+    ? notable.map(l=>`<div class="doc-row"><b>${l[2].replace(/<[^>]+>/g,'')}</b><span>${l[0]}세 ${l[1]} ${l[3]?(l[3]>0?'+':'−')+won(Math.abs(l[3])):''}</span></div>`).join('')
+    : `<div class="doc-row"><b>군적금 2,000만 원으로 시작한 긴 여정</b><span>23세 봄</span></div>`;
+
+  const badgesHtml = badgeList.length
+    ? badgeList.map(b=>`🏅 ${b}`).join(' · ')
+    : '획득한 업적 없음';
+
+  $.className = 'end-page';
+  $.innerHTML = `
+  <article class="doc-sheet" id="end-card">
+    <header class="doc-head ${headCls}">
+      <b>${docTitle}</b>
+      <span>${docNo}</span>
+    </header>
+    <div class="doc-body">
+      <div class="doc-label">이름</div>
+      <h1 class="doc-name">${S.name}</h1>
+      <p class="doc-story">
+        23세, 군적금 2,000만 원으로 시작해 <b>${S.age}세</b>에 <b>‘${S.end[0]}’</b>으로 투자 인생을 마감했습니다.<br>
+        ${S.end[1]}
+      </p>
+      <p class="doc-sub">“${endComment()}”</p>
+
+      <hr class="doc-hr">
+
+      <div class="doc-grid">
+        <div class="doc-cell"><small>최종 나이</small><b>${S.age}세</b></div>
+        <div class="doc-cell"><small>최고 칭호</small><b>${title(S.peak)}</b></div>
+        <div class="doc-cell"><small>최종 직업</small><b>${S.job || '백수'}</b></div>
+        <div class="doc-cell"><small>혼인 여부</small><b>${loveText}</b></div>
+
+        <div class="doc-cell"><small>최고 자산</small><b>${won(S.peak)}</b></div>
+        <div class="doc-cell"><small>최종 자산</small><b>${won(S.money)}</b></div>
+        <div class="doc-cell"><small>최고 수익률</small><b>${roi}%</b></div>
+        <div class="doc-cell"><small>최종 부채</small><b>${won(S.debt || 0)}</b></div>
+
+        <div class="doc-cell"><small>보유 부동산</small><b>${propCnt}채</b></div>
+        <div class="doc-cell"><small>획득 업적</small><b>${badgeList.length}개</b></div>
+        <div class="doc-cell" style="grid-column:span 2"><small>동창 김철수 비교</small><b>${rvText}</b></div>
+      </div>
+
+      <div class="doc-chart-wrap">
+        <svg viewBox="0 0 720 108" preserveAspectRatio="none">
+          <polygon fill="${strokeColor}" opacity="0.1" points="${fillPts}"/>
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" points="${pts}"/>
+        </svg>
+        <div class="doc-chart-cap">23세부터 ${S.age}세까지 ${S.name}님의 자산 변화 추이입니다.</div>
+      </div>
+
+      <div class="doc-banner ${isBad?'bad':''}">
+        획득 업적: <b>${badgesHtml}</b>
+      </div>
+
+      <div class="doc-sec-title">인생의 주요 발자취</div>
+      <div class="doc-list">${rowsHtml}</div>
+
+      <div class="doc-actions" data-html2canvas-ignore="true">
+        <button class="doc-btn-sub" data-a="saveimg">📷 결산서 저장</button>
+        <button class="doc-btn-sub" data-a="copy">📋 결과 복사</button>
+        <button class="doc-btn-main ${headCls}" data-a="new">새 인생 시작하기</button>
+      </div>
+    </div>
+  </article>`;
+}
+
 const same=()=>S.port.length===Object.keys(S.draft).length&&S.port.every(x=>S.draft[x.i]===x.p&&(x.i!==1&&x.i!==2||String(S.pick[x.i])===String(S.dpick[x.i])));
-function ask(){ensure();const box=q('ask');
- if(S.end){
+function ask(){ensure();
+ if(S.end){renderEnd();return;}
+ const box=q('ask');
+ if(false){
   const isWin=S.money>=GOAL, isBad=S.end[0].includes('사망')||S.end[0].includes('개인회생');
   const cls=isWin?'win':isBad?'bad':'';
   const stamp=isWin?'👑 1위 등극':S.end[0].includes('사망')?'과로·사망':isBad?'파산 확정':'인생 완주';
@@ -700,7 +831,7 @@ function bar(){if(!q('fill'))return;const p=S.end?4:S.q+Math.min(1,acc/BEAT);
  q('fill').style.transform=`scaleX(${p/4})`;for(let i=0;i<4;i++)q('l'+i).className=i===S.q?'now':''}
 function frame(){const now=Date.now(),dt=Math.min(now-last,500);last=now;
  if(S&&q('fill')&&!paused&&!S.ask&&!S.end){acc+=dt*speed;
-  if(acc>=BEAT){acc=0;step();save();draw();if(S.ask||S.end){ask();scrollTo(0,0)}}bar()}
+  if(acc>=BEAT){acc=0;step();save();if(S.end){renderEnd();scrollTo(0,0);return;}draw();if(S.ask){ask();scrollTo(0,0)}}bar()}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
