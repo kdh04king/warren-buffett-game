@@ -245,7 +245,7 @@ async function loadRanks(){
 const won=v=>{v=Math.round(v);if(v<1)return'0원';const j=Math.floor(v/1e8),e=Math.floor(v%1e8/1e4),m=v%1e4;
  if(j)return j.toLocaleString()+'조'+(e?' '+e.toLocaleString()+'억':'')+' 원';
  if(e)return e.toLocaleString()+'억'+(m?' '+m.toLocaleString()+'만':'')+' 원';return m.toLocaleString()+'만 원'};
-const TITLES=[[0,'개 백수'],[1e4,'억대 개미'],[1e5,'동네 큰손'],[1e6,'슈퍼개미'],[1e7,'자산운용가'],[1e8,'조 단위 거물'],[1e9,'재계의 큰손'],[1e10,'글로벌 억만장자'],[GOAL,'워랜버핏']];
+const TITLES=[[0,'개백수'],[1e4,'억대 개미'],[1e5,'동네 큰손'],[1e6,'슈퍼개미'],[1e7,'자산운용가'],[1e8,'조 단위 거물'],[1e9,'재계의 큰손'],[1e10,'글로벌 억만장자'],[GOAL,'워랜버핏']];
 const title=v=>TITLES.filter(t=>v>=t[0]).pop()[1];
 
 // ===== 뉴스 속보 & 테마 장세 =====
@@ -837,7 +837,7 @@ requestAnimationFrame(frame);
 
 function intro(){$.className='intro';const old=load();$.innerHTML=`
 <div class="intro-inner">
-<h1>개 백수에서<br>워랜버핏까지</h1><div class="story">
+<h1>개백수에서<br>워랜버핏까지</h1><div class="story">
 <p>위병소를 나서던 날, 하늘은 쓸데없이 맑았다.<br>“이제 뭐든 할 수 있다.” 그렇게 믿었다. 딱 석 달 동안은.</p>
 <p>그때 문자 한 통이 왔다.<br><b>[국군재정관리단] 적금 만기금 20,000,000원이 입금되었습니다.</b></p>
 <p>2,000만 원. 내 인생의 전 재산.<br>‘이걸 불려서, 세계에서 제일 부자가 되면?’</p></div>
@@ -887,7 +887,7 @@ $.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.datase
   b.textContent='저장 중...';
   html2canvas(card,{backgroundColor:'#181d1b',scale:2}).then(canvas=>{const link=document.createElement('a');link.download=`${S.name}_워랜버핏_엔딩.png`;link.href=canvas.toDataURL('image/png');link.click();b.textContent='📷 저장 완료!';}).catch(()=>{b.textContent='저장 실패'});return;
  }
- else if(a==='copy'){const t=`[개 백수에서 워랜버핏까지] ${S.name} · ${S.end[0]}, ${S.age}세, 최고 자산 ${won(S.peak)}`;try{navigator.clipboard.writeText(t).then(()=>b.textContent='복사했어요',()=>b.textContent=t)}catch(e){b.textContent=t}return}
+ else if(a==='copy'){const t=`[개백수에서 워랜버핏까지] ${S.name} · ${S.end[0]}, ${S.age}세, 최고 자산 ${won(S.peak)}`;try{navigator.clipboard.writeText(t).then(()=>b.textContent='복사했어요',()=>b.textContent=t)}catch(e){b.textContent=t}return}
  else if(a==='pause')paused=!paused;
  else if(a==='info')$.classList.toggle('open');
  else if(a.startsWith('spd'))speed=+a.slice(3);
