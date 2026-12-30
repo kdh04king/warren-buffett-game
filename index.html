@@ -227,7 +227,7 @@ async function loadRanks(){
 
     if(poorBox){
       const poorList = all
-        .filter(x=>x.dead)
+        .filter(x=>!x.clear)
         .sort((a,b)=>((a.money??a.peak??0)-(b.money??b.peak??0)) || (a.age||99)-(b.age||99))
         .slice(0,10);
       poorBox.innerHTML = poorList.length
