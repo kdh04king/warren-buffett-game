@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>개 백수에서 워랜버핏까지</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1c2220;--paper:#181d1b;--ink:#e8efec;--sub:#97a69f;--line:#34403b;--brand:#2fa368;--on:#fff;--up:#6ea8ff;--down:#ff6b75;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans KR',sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 40px}
+h1,h2,.big{font-family:'Black Han Sans',sans-serif;font-weight:400;line-height:1.25;margin:0}
+h1{font-size:2.5rem;color:var(--brand);margin:32px 0 12px}
+.big{font-size:2rem;font-variant-numeric:tabular-nums}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px;margin:12px 0}
+small,.sub{color:var(--sub)}
+button{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:11px 14px;margin:8px 0;cursor:pointer}
+button small{display:block}button:hover{border-color:var(--brand)}button:focus-visible{outline:3px solid var(--brand)}
+button[aria-pressed="true"] span{color:inherit!important}button.go,button[aria-pressed="true"]{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.row{display:flex;gap:8px}.row button{text-align:center}
+select{width:100%;font:inherit;padding:8px;margin-top:6px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+button:disabled{opacity:.45;cursor:default}
+.story p{margin:0 0 18px}
+#feed span.up,#feed span.down{font-weight:700}
+.up{color:var(--up)}.down{color:var(--down)}
+html,body{height:100%}
+main.game{max-width:1300px;height:100%;padding:8px;display:grid;gap:12px;grid-template:minmax(0,1fr)/minmax(220px,290px) minmax(0,1fr) minmax(240px,310px)}
+.game aside{overflow:auto;min-height:0}.game .card{margin:0 0 8px;padding:10px 12px}.game h2{font-size:1.3rem}
+.mid{display:flex;flex-direction:column;min-height:0;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.mid header{position:static;background:none;padding:8px 12px;border-bottom:1px solid var(--line)}
+.top{display:flex;gap:12px;align-items:center}.top .r{margin-left:auto;font-size:1.4rem}
+.track{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}.track b{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--brand);border-radius:0 99px 99px 0}
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:.75rem;color:var(--sub)}.seasons .now{color:var(--ink);font-weight:700}
+#feed{flex:1;min-height:90px;overflow:auto}#feed h3{margin:0;padding:6px 12px;font-size:.9rem;background:var(--bg)}
+.ln{display:flex;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);font-size:.92rem}.ln p{margin:7px 0}.ln small{padding-top:8px;width:16px}
+#ask{overflow:auto;max-height:58%;flex:0 1 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;padding:0 10px;align-content:start;font-size:.85rem}
+#ask:not(:empty){border-top:2px solid var(--brand);padding:8px 10px}
+#ask>*{grid-column:1/-1;margin:0}#ask>.card:has(select),#ask>[data-a^="ev"],#ask>[data-a^="act"],#ask>[data-a^="buy"]{grid-column:auto}
+#ask button{padding:6px 10px;margin:0}#ask .row button{margin-top:6px}#ask select{padding:4px}
+.ctl{display:flex;gap:6px;margin-top:6px}.ctl button{text-align:center;margin:0;padding:7px 0}.more{display:none!important}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:4px 0;font-size:.85rem}dt{color:var(--sub)}dd{margin:0;text-align:right}
+.who{display:flex;gap:12px;align-items:center}.who>div{flex:1}
+.g{display:grid;grid-template-columns:60px 1fr 26px;gap:8px;align-items:center;font-size:.8rem}.g i{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.g b{display:block;height:100%;background:var(--brand)}.g.bad b{background:var(--down)}
+#map{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:6px}#map i{aspect-ratio:1;border:1px solid var(--line);border-radius:3px}#map .past{background:var(--brand)}#map .cur{border:2px solid var(--ink)}
+#ask>.card.wide:has(select){grid-column:1/-1}
+.tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px;margin-top:6px}
+#ask .tks button{margin:0}.tks button[aria-pressed="true"] small{color:inherit}
+@media(max-width:900px){main.game{grid-template-columns:minmax(0,1fr);position:relative}.game aside{display:none}main.game.open{grid-template:auto/1fr;height:auto}.open aside{display:block}.open .mid{order:-1;height:85dvh}.ctl .more{display:block!important}}
+</style>
+</head>
+<body><main id="app"></main>
+<script>
+const GOAL=1e11, KEY='baeksu-v5';
+const won=v=>{v=Math.round(v);if(v<1)return'0원';const j=Math.floor(v/1e8),e=Math.floor(v%1e8/1e4),m=v%1e4;
+ if(j)return j.toLocaleString()+'조'+(e?' '+e.toLocaleString()+'억':'')+' 원';
+ if(e)return e.toLocaleString()+'억'+(m?' '+m.toLocaleString()+'만':'')+' 원';return m.toLocaleString()+'만 원'};
+const TITLES=[[0,'개 백수'],[1e4,'억대 개미'],[1e5,'동네 큰손'],[1e6,'슈퍼개미'],[1e7,'자산운용가'],[1e8,'조 단위 거물'],[1e9,'재계의 큰손'],[1e10,'글로벌 억만장자'],[GOAL,'워랜버핏']];
+const title=v=>TITLES.filter(t=>v>=t[0]).pop()[1];
+
+const WAYS=[
+{n:'은행 예금',d:'연 1회 이자 정산 (원금 보장)',o:[[1,1.045,'예금 만기 이자가 입금됐다.']]},
+{n:'혼자 주식',d:'계절마다 가격 변동',o:[[.25,1.8,'직접 고른 종목이 대장주가 됐다.'],[.4,1.2,'차분히 분할매수해 수익을 냈다.'],[.35,.7,'사자마자 고점. 물타다 물렸다.']]},
+{n:'코인',d:'계절마다 가격 변동',o:[[.1,8,'듣도 보도 못한 개코인이 달까지 갔다.'],[.25,2,'불장에 올라탔다.'],[.25,1,'횡보. 잠만 설쳤다.'],[.4,.3,'상장폐지 공지가 떴다.']]},
+{n:'지인과 동업 투자',d:'친구 따라 강남, 혹은 잠수',o:[[.3,2,'동창의 정보가 진짜였다.'],[.45,1.1,'조금 벌고 술값으로 정산했다.'],[.25,.1,'지인이 돈을 들고 연락을 끊었다.']]},
+{n:'리딩방 입장',d:'“원금 보장, 300% 확정”',o:[[.05,5,'기적적으로 작전 초입에 탔다.'],[.15,1.3,'미끼 수익이 났다. 다음엔 조심하자.'],[.8,.1,'방장이 방을 폭파했다. 사기였다.']]},
+{n:'부동산 갭투자',need:1e4,d:'1억 원부터',o:[[.3,1.7,'재개발이 확정됐다.'],[.55,1.15,'집값이 완만히 올랐다.'],[.15,.6,'역전세를 맞았다.']]},
+{n:'창업',need:5e4,d:'5억 원부터',o:[[.08,20,'서비스가 터졌다. 투자사가 줄을 선다.'],[.17,4,'흑자 전환에 성공했다.'],[.35,1.1,'근근이 버텼다.'],[.4,.3,'폐업 신고서를 냈다.']]},
+{n:'벤처 투자',need:1e6,d:'100억 원부터',o:[[.1,15,'초기에 넣은 회사가 유니콘이 됐다.'],[.3,2.5,'포트폴리오가 선방했다.'],[.35,1,'본전이다.'],[.25,.4,'줄줄이 폐업했다.']]},
+{n:'기업 인수합병',need:1e7,d:'1,000억 원부터',o:[[.25,4,'인수한 회사가 부활했다.'],[.5,1.7,'구조조정 없이 실적을 올렸다.'],[.25,.5,'숨은 부실이 터졌다.']]},
+{n:'AI·우주 산업 베팅',need:1e9,d:'10조 원부터',o:[[.25,6,'인류의 판도를 바꿨다.'],[.45,2,'시장을 선점했다.'],[.3,.5,'로켓이 발사대에서 터졌다.']]}];
+
+let S=null,paused=false,speed=1;
+const BEAT=900000/(67*4);
+const $=document.getElementById('app'),q=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const btn=(l,s,a,c='')=>`<button class="${c}" data-a="${a}">${l}${s?`<small>${s}</small>`:''}</button>`;
+const SEASON=['봄','여름','가을','겨울'];
+
+// 4가지 핵심 수치 (피로, 인간관계 삭제)
+const STATS=[['hp','체력',1],['joy','행복',1],['st','스트레스',-1],['es','자존감',1]];
+const fx=v=>STATS.map((x,i)=>v[i]?`${x[1]} ${v[i]>0?'+':'−'}${Math.abs(v[i])}`:'').filter(Boolean).join(', ');
+const stat=(...v)=>STATS.forEach((x,i)=>S[x[0]]=Math.max(0,Math.min(100,S[x[0]]+(v[i]||0))));
+
+// 2026년 최저시급(10,320원, 주휴포함 월 약 215만원 / 연 약 2,588만원) 기준 현실감 있는 연 저축 가능액(만원)
+const JOBS=[
+['중소기업 입사',.85,1100,450,'중소기업 직원'],
+['대기업 공채',.18,2800,450,'대기업 직원'],
+['공무원 시험',.28,1500,400,'공무원'],
+['스타트업 합류',.42,2200,350,'스타트업 직원'],
+['자영업 (작은 분식집)',.38,3200,200,'분식집 사장'],
+['기술직 (용접·배관)',.72,2100,550,'기술자'],
+['원양어선 탑승',.78,3600,350,'원양어선 선원'],
+['유튜버 데뷔',.05,12000,150,'유튜버'],
+['배달 라이더',.98,1000,600,'배달 라이더'],
+['투자 전업',.45,0,0,'전업투자자']];
+
+// 능력치·보유금액에 따른 직업 성공확률 보정
+const jobOdds=i=>{
+  const base=JOBS[i][1];
+  const avgSk=S.sk.reduce((a,b)=>a+b,0)/10;
+  const bonus=Math.min(0.35, avgSk*0.015 + Math.log10(Math.max(1,S.money/1000))*0.05);
+  return Math.min(0.99, base+bonus);
+};
+
+const LIFE=[[23,['편의점 도시락을 먹으며 차트를 봤다.','동창이 대기업에 붙었다며 술을 샀다. 마음이 복잡하다.','엄마가 “요즘 뭐 하니”라고 물었다. 못 들은 척했다.','도서관에서 재무제표 책을 빌렸다. 반은 읽었다.','새벽 2시, 미국장을 보다 잠들었다.','군대 선임에게서 코인 링크가 왔다.','중고거래로 게임기를 팔아 시드에 보탰다.','첫 손절을 했다. 밥맛이 없다.']],
+[30,['회사 화장실에서 몰래 주문을 넣었다.','친구들 청첩장이 한 달에 세 장 왔다.','점심시간 대화가 온통 집값 얘기다.','투자 일지를 쓰기 시작했다. 사흘 갔다.','명절에 친척들이 종목을 물어본다.','허리가 아파 비싼 의자를 샀다.','퇴근길에 기업 설명회 영상을 챙겨 봤다.']],
+[45,['건강검진표에 빨간 글씨가 늘었다.','아이가 용돈 인상을 요구하며 그래프를 가져왔다.','동창회에서 다들 노후 얘기를 한다.','예전에 판 종목이 열 배가 됐다. 모른 척했다.','새벽 등산을 시작했다.','후배가 투자 비결을 물었다. “버티기”라고 답했다.','경제지를 종이로 구독했다.']],
+[65,['손주에게 복리를 설명했다. 사탕을 달라고 했다.','돋보기를 쓰고 사업보고서를 읽었다.','낮잠을 자고 일어나니 장이 끝나 있었다.','옛 친구와 국밥을 먹었다. 군적금 얘기가 나왔다.','회고록 제목을 고민했다.','아침 산책길에 시장 상인들과 인사했다.']]];
+const RICH=[[1e5,'은행에서 VIP 라운지로 안내했다.'],[1e6,'연락 끊긴 지인들이 갑자기 안부를 묻는다.'],[1e7,'경제 방송에서 당신을 “베일에 싸인 큰손”이라 불렀다.'],[1e8,'당신이 샀다는 소문만으로 주가가 뛰었다.'],[1e9,'각국 정상이 만찬에 초대했다.']];
+
+const EV={
+j:['직업 선택','어디서 새로운 발을 뗄까요?',...JOBS.map((x,i)=>[x[0],x[1],i===9?1.5:1,i===9?.8:1,i===9?'첫해부터 수익이 났다.':`${x[4]}이(가) 됐다. 해마다 ${won(x[2])}을 모은다.`,i===9?'수업료를 톡톡히 냈다.':`${x[0]}은(는) 뜻대로 안 됐다. 아르바이트로 버틴다.`,x[2],x[3]])],
+l:['소개팅','상대가 “투자하는 사람은 좀…”이라고 한다.',['솔직하게 다 말한다',.6,1,1,'솔직함이 통했다. 연애를 시작했다.','다음 연락은 없었다.'],['주말마다 시간을 쓴다',.85,.95,1,'사랑을 얻고 데이트비를 냈다.','돈도 사람도 나갔다.']],
+m:['결혼 이야기','양가에서 날짜를 묻는다.',['식을 크게 올린다',.5,1.1,.85,'축의금이 넉넉했다.','예식비가 끝없이 나갔다.'],['작게 올리고 아낀다',1,.98,1,'둘이서 조촐하고 행복하게 올렸다.',''],['아직은 투자다',1,1,1,'혼자가 편하다고 스스로를 설득했다.','']],
+h:['내 집','집주인이 전세금을 올려 달라고 한다.',['대출받아 산다',.65,1.25,.85,'집값이 올랐다.','이자에 허덕였다.'],['전세로 버틴다',1,1,1,'시드를 지켰다.','']],
+w:['사표','상사가 “회사에 뼈를 묻으라”고 한다.',['사표를 던진다',.55,1.35,.85,'자유를 얻고 수익도 늘었다.','월급의 소중함을 알았다.',0],['조용히 다닌다',1,1,1,'월급은 계속 들어온다.','']],
+p:['부모님','아버지가 큰 수술을 받게 됐다.',['가장 좋은 병원으로',.9,.93,.9,'아버지가 건강을 되찾았다.','긴 간병이 이어졌다.'],['보험에 맡긴다',.7,1,.92,'무사히 퇴원했다.','비급여 청구서가 쌓였다.']],
+g:['건강 경고','의사가 스트레스를 줄이라고 한다.',['한 해 쉬어 간다',1,.97,1,'몸이 가벼워졌다.',''],['지금이 승부처다',.5,1.3,.75,'승부가 통했다.','쓰러졌고 시장은 기다려 주지 않았다.']],
+c:['자녀','아이가 창업 자금을 달라고 한다.',['밀어 준다',.35,1.3,.9,'아이의 회사가 대박 났다.','아이는 경험을 샀다.'],['스스로 벌게 한다',1,1,1,'서운해했지만 단단해졌다.','']],
+d:['기부 제안','재단을 세워 달라는 편지가 왔다.',['재단을 세운다',.5,1.2,.9,'선한 평판에 좋은 투자 기회가 몰렸다.','기부금이 꽤 나갔다.'],['사양한다',1,1,1,'조용히 복리를 택했다.','']],
+r:['은퇴 권유','가족이 이제 그만 쉬라고 한다.',['끝까지 현역이다',.5,1.4,.7,'노익장을 과시했다.','감이 예전 같지 않았다.'],['천천히 내려놓는다',1,1.02,1,'마음이 편해졌다.','']],
+e1:['비상장주','엄마 친구 아들이 “확실한 기회”를 권한다.',['산다',.3,1.6,.8,'진짜로 상장했다.','서류부터 가짜였다.'],['웃으며 거절한다',1,1,1,'엄친아와 멀어졌다.','']],
+e2:['대폭락','시장이 하루에 12% 무너졌다.',['공포에 더 산다',.6,1.35,.75,'바닥에서 담았다.','바닥 밑에 지하가 있었다.'],['전부 판다',1,.92,1,'손실을 확정하고 잠은 잤다.','']],
+e3:['인터뷰','유튜브 채널에서 섭외가 왔다.',['비법을 공개한다',.7,1.1,.9,'협업 제안이 쏟아졌다.','악플과 소송에 시달렸다.'],['조용히 산다',1,1,1,'익명의 평화를 지켰다.','']]};
+const MORE=[['중고차','친구가 차를 사라고 부추긴다.',['산다',.2,1.05,.93,'한정판이라 웃돈을 받고 팔았다.','수리비와 보험료가 줄줄 나갔다.'],['대중교통을 탄다',1,1,1,'지갑을 지켰다.','']],
+['경조사','친구 결혼식이 몰렸다.',['넉넉히 낸다',.3,1.08,.96,'그 친구가 알짜 정보를 줬다.','통장이 얇아졌다.'],['마음만 보낸다',1,1,1,'단톡방이 조용해졌다.','']],
+['투자 모임','유료 스터디 초대를 받았다.',['가입한다',.5,1.15,.95,'좋은 동료와 종목을 얻었다.','회비만 날렸다.'],['혼자 공부한다',1,1,1,'조용히 책을 읽었다.','']],
+['복권','퇴근길 복권 판매점 앞에 줄이 길다.',['10만 원어치 산다',.02,1.5,.998,'1등은 아니어도 크게 당첨됐다!','전부 꽝이었다.'],['지나친다',1,1,1,'확률을 아는 사람이 됐다.','']],
+['공모주','화제의 기업이 상장한다.',['청약한다',.7,1.08,.95,'상장 첫날 급등했다.','상장 첫날 공모가가 깨졌다.'],['관망한다',1,1,1,'구경만 했다.','']],
+['세금','세무 상담을 받을지 고민이다.',['상담받는다',.8,1.04,.99,'절세에 성공했다.','상담료만 나갔다.'],['직접 신고한다',.6,1,.96,'무사히 끝냈다.','가산세를 맞았다.']],
+['보증 부탁','오랜 친구가 보증을 서 달라고 한다.',['서 준다',.4,1.1,.75,'친구가 재기해 크게 갚았다.','친구가 사라졌다.'],['거절한다',1,1,1,'우정은 서먹해졌다.','']],
+['휴가','비행기 표 특가가 떴다.',['떠난다',.3,1.06,.97,'여행지에서 사업 아이디어를 얻었다.','즐거웠고 돈은 썼다.'],['집에서 쉰다',1,1,1,'에어컨과 한 몸이 됐다.','']]];
+MORE.forEach((e,i)=>EV['x'+i]=e);
+const RANDOM=Object.keys(EV).filter(k=>k[0]==='e'||k[0]==='x');
+const AT={24:'j',27:'l',31:'m',35:'h',39:'w',45:'p',51:'g',57:'c',66:'d',76:'r'};
+
+function add(text,d=0,t=0){S.log.unshift([S.age,SEASON[S.q],text,Math.round(d),t]);S.log.length=Math.min(S.log.length,120)}
+function change(after,text,t){const d=after-S.money;S.money=Math.max(0,Math.round(after));S.peak=Math.max(S.peak,S.money);add(text,d,t===undefined?Math.sign(Math.round(d)):t)}
+function over(){const dead=S.hp<=0?'몸이 버티지 못했다.':S.joy<=0?'웃음을 잃고 건강까지 무너졌다.':S.st>=100?'쌓인 스트레스에 쓰러졌다.':S.es<=0?'무기력 끝에 건강을 잃었다.':'';
+ if(dead)S.end=['사망 엔딩',`${S.age}세, ${dead} 돈보다 먼저 챙겼어야 했다.`];
+ else if(S.money>=GOAL)S.end=['세계 1위 부자 등극',`${S.age}세, 워랜버핏도 당신을 형님이라 부른다.`];
+ else if(S.broke>3)S.end=['개인회생 엔딩','네 번째 빈 통장 앞에서 투자 앱을 지웠다.'];
+ else if(S.age>=90)S.end=[`${title(S.money)} 엔딩`,`90세, 긴 투자 인생을 마쳤다. 남은 자산은 ${won(S.money)}.`]}
+
+const SKILL=['금융지식','종목분석','코인감각','인맥','사기감별','임장력','경영력','투자안목','협상력','미래통찰'];
+const RATE=[10,20,30,50,70,80,90,100];
+
+// 아이템: [이름, 값(만 원), 설명, 오르는 투자, 능력, 체력, 행복, 스트레스, 자존감]
+const ITEMS=[
+['최신 스마트폰',150,'종목분석·코인감각 +5',[1,2],5,0,0,0,0],
+['경제신문 구독',50,'금융지식·종목분석 +4',[0,1],4,0,0,0,0],
+['헬스장 평생권',200,'코인감각 +3, 계절마다 체력 +1',[2],3,1,0,0,0],
+['고급 매트리스',300,'계절마다 스트레스 -1',[],0,0,0,-1,0],
+['반려견',500,'계절마다 행복 +1',[],0,0,1,0,0],
+['골프채 세트',1000,'인맥·경영력·협상력 +4',[3,6,8],4,0,0,0,0],
+['임장용 자동차',3000,'임장력 +6',[5],6,0,0,0,0],
+['AI 분석 서버',100000,'투자안목·협상력·미래통찰 +8',[7,8,9],8,0,0,0,0],
+['러닝화',12,'',[],0,.7,0,0,0],
+['통기타',40,'',[],0,0,.6,0,0],
+['맞춤 정장',150,'인맥·협상력 +3',[3,8],3,0,0,0,.6],
+['안마의자',400,'',[],0,0,0,-1,0],
+['MBA 학위',5000,'경영력·협상력 +6',[6,8],6,0,0,0,.8],
+['개인 주치의',30000,'',[],0,1.8,0,0,0],
+['한강뷰 펜트하우스',500000,'',[],0,0,1,-1,1]];
+
+// 생활: 핵심 수치 1~2개만 변경 [이름, 값, 체력, 행복, 스트레스, 자존감]
+const ACTS=[
+['동네 산책',1,8,0,0,0],
+['밤새 게임',3,0,12,0,0],
+['사우나',2,6,0,-8,0],
+['한강 치맥',3,0,8,-5,0],
+['봉사활동',5,0,0,0,14],
+['마사지',12,0,0,-16,0],
+['콘서트',18,0,16,0,0],
+['템플스테이',20,0,0,-18,8],
+['오마카세',30,0,12,0,5],
+['영어 학원',60,0,0,0,16],
+['호캉스',70,8,0,-14,0],
+['부모님 용돈',100,0,8,0,14],
+['보양식',50,15,0,0,0],
+['심리상담',100,0,0,-24,0],
+['종합검진·치료',200,25,0,0,0],
+['해외여행',400,0,22,-18,0],
+['지중해 크루즈',2000,10,25,0,0]];
+
+function drift(){const v=STATS.map(x=>(2+Math.floor(Math.random()*3))*x[2]*(Math.random()<.55?-1:1));stat(...v);add(`${fresh(YEAR)}: ${fx(v)}`)}
+function offer(){if(S.offer&&S.offer.age===S.age)return S.offer;const old=S.offer||{a:[],i:[]};
+ const draw=(len,n,ban)=>Array.from({length:len},(_,i)=>i).filter(i=>!ban.includes(i)).map(i=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+ return S.offer={age:S.age,a:draw(ACTS.length,6,old.a),i:draw(ITEMS.length,4,old.i.concat(S.bought))}}
+
+function odds(i,p){const w=WAYS[i],sum=f=>w.o.filter(x=>f(x[1])).reduce((a,x)=>a+x[0],0),g=sum(m=>m>1),l=sum(m=>m<1);
+ const d=g&&l?(.5-p/100)*.16+S.sk[i]*.005:0,win=Math.min(g+l,Math.max(g/2,g+d));return[win,g+l-win]}
+const pct=(g,l)=>{g=Math.round(g*100);l=Math.round(l*100);return`<span class="up">벌 확률 ${g}%</span> / <span class="down">잃을 확률 ${l}%</span> / 본전 ${Math.max(0,100-g-l)}%`};
+
+function invest(){const base=S.money;
+ for(const {i,p} of S.port){
+  if(i===1||i===2)continue;
+  if(i===0&&S.q!==0)continue; // 은행 예금은 1년에 한 번(봄)만 정산
+  const w=WAYS[i],[g,l]=odds(i,p),r=Math.random(),sign=r<g?1:r<g+l?-1:0;
+  const list=w.o.filter(x=>Math.sign(x[1]-1)===sign);let t=Math.random()*list.reduce((a,x)=>a+x[0],0);
+  const o=list.find(x=>(t-=x[0])<0)||list[list.length-1];
+  let m=i===0?o[1]:Math.pow(o[1],.25);
+  if(m>1&&i!==0)m=1+(m-1)*(1+S.sk[i]*.01);
+  S.gain=(S.gain||0)+base*p/100*(m-1);
+  change(S.money+base*p/100*(m-1),`[${w.n} ${p}%] ${mix([o[2],...EXTRA[i][sign>0?0:sign<0?1:2]])}`);
+  S.sk[i]=Math.min(30,S.sk[i]+.5);
+  const k=p/100;if(sign<0)stat(0,-2*k,4*k);if(sign>0)stat(0,2*k,-k);}
+ if(S.pay)change(S.money+S.pay/4,mix(SAVE))}
+
+const MOODS=[['밤새 코인 그래프를 봤다. 눈은 빨개졌지만 짜릿했다.',-6,6,0],['새벽 운동을 시작했다. 몸이 뻐근하지만 개운하다.',7,0,-4],['야식으로 치킨을 시켰다. 행복은 바삭했다.',0,8,-4],['종목 토론방에서 밤늦게까지 싸웠다.',0,-4,8],['감기몸살로 며칠을 앓았다.',-8,-3,0],['주말 내내 휴대폰을 끄고 잤다.',8,0,-8],['길고양이가 다리에 몸을 비볐다.',0,6,0]];
+function feel(){const g=S.gain||0;let m;
+ if(Math.round(g)&&Math.random()<.5)m=g>0?[mix(['불어난 계좌를 보니 콧노래가 나온다.','수익 인증샷을 몰래 저장했다.','가족에게 고기를 샀다.']),0,10,-3]:[mix(['줄어든 계좌가 자꾸 떠올라 잠을 설쳤다.','손실 생각에 밥이 넘어가지 않았다.','앱을 지웠다가 다시 깔았다.']),-3,-4,10];
+ else{const t=fresh(MOODS.map(x=>x[0]));m=MOODS.find(x=>x[0]===t)}
+ stat(m[1],m[2],m[3]);S.gain=0;
+ add(m[0]+' ('+fx(m.slice(1))+')')}
+
+function fresh(a){const u=S.used||(S.used={}),ok=a.filter(x=>u[x]===undefined||S.age-u[x]>=5);
+ const r=ok.length?pick(ok):a.reduce((m,x)=>u[x]<u[m]?x:m);u[r]=S.age;return r}
+const OPEN=['이번엔','뜻밖에도','아침에 확인하니','퇴근길에 보니','밤늦게 보니','점심을 먹다 보니','뉴스가 뜨더니','며칠 새','분기 끝에','한숨 자고 나니','커피를 마시다 보니','주말에 정산하니'];
+const mix=a=>{const c=fresh(a);return fresh(OPEN.map(o=>o+', '+c))};
+const EXTRA=[[['이자 알림이 울렸다.','특판 금리가 쏠쏠했다.'],[],[]],
+[['실적 발표에 주가가 뛰었다.','묵혀 둔 종목이 살아났다.','외국인 매수세를 탔다.'],['유상증자 공시에 주가가 빠졌다.','손절가를 지키지 못했다.','테마주 끝물을 잡았다.'],['종목이 꿈쩍도 안 했다.']],
+[['김치 프리미엄 덕을 봤다.','자고 일어나니 빨간 불기둥이 섰다.','에어드랍이 터졌다.'],['고래가 물량을 던졌다.','해킹 소식에 폭락했다.','레버리지가 청산됐다.'],['거래량이 말라붙었다.','호가창만 구경했다.']],
+[['지인의 가게가 대박 났다.','선배의 소개가 통했다.'],['동업자와 다툼이 손실로 번졌다.','지인의 장부가 엉터리였다.'],['정산은 다음으로 미뤄졌다.']],
+[['운 좋게 먼저 빠져나왔다.','추천주가 잠깐 급등했다.'],['VIP 승급비만 뜯겼다.','방장의 매도 물량을 받아 냈다.'],['종일 광고 알림만 왔다.']],
+[['근처에 역이 생긴다는 발표가 났다.','세입자가 웃돈을 내고 재계약했다.'],['누수 공사비가 터졌다.','매수세가 끊겨 값이 밀렸다.'],['거래가 뜸했다.']],
+[['단골이 늘어 매출이 올랐다.','대기업 납품을 따냈다.'],['핵심 직원이 퇴사했다.','광고비만 태웠다.'],['월급날을 겨우 넘겼다.','손익분기점 근처를 맴돌았다.']],
+[['투자한 팀이 후속 투자를 받았다.','인수 제안이 들어왔다.'],['대표가 잠적했다.','서비스가 문을 닫았다.'],['기업가치가 그대로였다.','상장이 한 번 더 미뤄졌다.']],
+[['합병 효과가 숫자로 나왔다.','알짜 자회사를 비싸게 팔았다.'],['노사 갈등에 생산이 멈췄다.','과징금을 맞았다.'],['통합 작업이 길어졌다.']],
+[['위성 발사가 성공했다.','새 AI 모델이 세상을 놀라게 했다.'],['규제 법안이 통과됐다.','경쟁사가 먼저 내놓았다.'],['시험 발사가 연기됐다.']]];
+const SAVE=['월급을 아껴 모았다.','급여일에 저축부터 떼어 놓았다.','배달 앱을 참아 돈을 남겼다.','상여금을 고스란히 넣었다.','가계부를 조여 종잣돈을 보탰다.','통장 쪼개기가 효과를 냈다.'];
+const YEAR=['올해의 변화','한 해를 돌아보니','해가 바뀌며','연말 결산을 하니','달력을 넘기며'];
+
+// 종목: [이름, 투자(1 주식, 2 코인), 시작가(원), 상승 확률, 최대 상승, 최대 하락]
+const TK=[['한빛전자',1,70000,.65,1.5,0.6],['대한은행',1,48000,.7,1,0.5],['누리통신',1,35000,.68,1,0.5],['서해조선',1,22000,.55,4,0.8],['미래바이오',1,15000,.42,10,1],['청솔식품',1,90000,.68,1,0.5],['가람자동차',1,180000,.6,2,0.7],['온빛엔터',1,60000,.52,5,0.9],['태산건설',1,28000,.55,3,0.8],['별하우주',1,9000,.4,10,1],['다온게임즈',1,40000,.5,6,0.9],['푸른에너지',1,32000,.55,4,0.8],
+['비트금',2,90000000,.55,1.2,.5],['이더은',2,4000000,.52,1.5,.55],['리플동',2,900,.48,2,.6],['솔바람코인',2,200000,.46,3,.65],['멍멍코인',2,120,.38,7,.8],['냥냥코인',2,30,.35,9,.85],['우주떡상',2,500,.3,12,.9],['안정페이',2,1400,.75,.08,.06]];
+TK.forEach(t=>{if(t[1]===1){t[3]/=2;if(t[5]>.7)t[5]=Math.min(1,t[5]*3.5)}else if(t[0]!=="안정페이")t[3]-=.06});
+
+function ensure(){if(S.px)return;S.px=TK.map(t=>t[2]);S.chg=TK.map(()=>0);S.downRun=TK.map(()=>0);S.pick={1:[0],2:[12]};S.dpick={1:[0],2:[12]}}
+
+// 매 계절마다 주식/코인 가격 변동 (연속 하락 2번이면 다음 계절은 무조건 하락 방지)
+function market(){
+ const rate={};
+ [1,2].forEach(k=>{
+  const h=S.port.find(x=>x.i===k),bonus=(h?(.5-h.p/100)*.16:0)+S.sk[k]*.005;
+  TK.forEach((t,n)=>{
+   if(t[1]!==k)return;
+   let up=Math.random()<Math.min(.9,t[3]+(S.pick[k].includes(n)?bonus:0));
+   if((S.downRun[n]||0)>=2) up=true; // 하락 3번 연속 금지
+   const r=k===1?(up?t[4]:t[5])*Math.random()**2.5*0.45:up?t[4]*.08*((1-Math.random())**-.6-1):Math.random()<.03?0.6:t[5]*Math.random()**1.5*0.45;
+   rate[n]=up?r:-r;
+   S.chg[n]=rate[n];
+   S.downRun[n]=up?0:(S.downRun[n]||0)+1;
+   S.px[n]=Math.max(10,Math.round(S.px[n]*(1+rate[n])));
+   if(S.px[n]<t[2]*.01)S.px[n]=t[2];
+  });
+ });
+ const base=S.money;
+ for(const {i,p} of S.port){
+  if(i!==1&&i!==2)continue;
+  const list=S.pick[i];
+  let m=list.reduce((a,n)=>a+rate[n],0)/list.length;
+  if(m>0)m*=1+S.sk[i]*.01;
+  if(i===1)m=Math.min(10,m);
+  const d=base*p/100*m,k=p/100;
+  S.gain=(S.gain||0)+d;
+  change(S.money+d,`[${WAYS[i].n} ${p}%] ${SEASON[S.q]} 결산: ${list.map(n=>TK[n][0]+' '+pc(rate[n])).join(', ')}`);
+  S.sk[i]=Math.min(30,S.sk[i]+0.5);
+  if(d<0)stat(0,-2*k,4*k);else stat(0,2*k,-k);
+ }
+}
+const pc=r=>(r>=0?'+':'−')+Math.abs(Math.round(r*100))+'%';
+const quote=n=>`${S.px[n].toLocaleString()}원 <span class="${S.chg[n]>0?'up':S.chg[n]<0?'down':''}">${S.chg[n]?pc(S.chg[n]):''}</span>`;
+// 상한선 및 상승 확률 숨김
+const picker=i=>`<div class="tks">${TK.map((t,n)=>t[1]!==i?'':`<button data-a="tk${n}" aria-pressed="${S.dpick[i].includes(n)}">${t[0]}<small>${quote(n)}</small></button>`).join('')}</div>`;
+
+function step(){
+ market(); // 매 계절 주식/코인 변동 및 결산
+ invest();
+ stat(S.age<50?-.8:-1.5,-.8,1);S.bought.forEach(n=>stat(...ITEMS[n].slice(5)));
+ if(S.money<100&&!S.pay){S.broke++;change(S.money+1500,'통장이 바닥나 물류센터에서 시드를 다시 모았다.')}
+ if(Math.random()<.35){const life=LIFE.filter(x=>S.age>=x[0]).pop()[1],rich=RICH.filter(r=>S.money>=r[0]).pop();
+  add(rich&&Math.random()<.2?mix([rich[1]]):fresh(life))}
+ if(S.q===(S.mood??2)&&Math.random()<.8)feel();
+ const year=++S.q===4;if(year){S.q=0;S.age++;S.mood=Math.floor(Math.random()*4)}
+ over();if(!year||S.end)return;
+ S.hold--;S.acted=0;S.itemBought=0;drift();over();if(S.end)return;
+ WAYS.forEach((x,i)=>{if(x.need&&S.peak>=x.need&&!S.seen.includes(i)){S.seen.push(i);add(`새 투자처가 열렸다: ${x.n}`)}});
+ // 3~4년마다 직업 변경 이벤트
+ const canJobChange = S.age>=24 && S.age >= (S.nextJobAge||24);
+ if(canJobChange){
+  S.nextJobAge = S.age + (Math.random()<.5?3:4);
+  S.ask='j';
+ } else {
+  const ev=AT[S.age]||(Math.random()<.4?fresh(RANDOM):null);
+  if(ev)S.ask=S.last=ev;else S.ask='shop';
+ }
+}
+
+const same=()=>S.port.length===Object.keys(S.draft).length&&S.port.every(x=>S.draft[x.i]===x.p&&(x.i!==1&&x.i!==2||String(S.pick[x.i])===String(S.dpick[x.i])));
+function ask(){ensure();const box=q('ask');
+ if(S.end){box.innerHTML=`<div class="card"><h2>${S.end[0]}</h2><p>${S.end[1]}</p><p class="sub">최고 자산 ${won(S.peak)} · 최고 칭호 ‘${title(S.peak)}’</p></div>${btn('결과 복사하기','','copy')}${btn('새 인생 시작하기','','new','go')}`}
+ else if(S.ask==='way'){const keys=Object.keys(S.draft),sum=keys.reduce((a,k)=>a+S.draft[k],0);
+  const why=!keys.length?'투자처의 비율을 골라 주세요':keys.length>3?'최대 3개까지입니다':sum>100?'합계가 100%를 넘었습니다':S.port.length&&same()?'같은 투자는 이어가기를 눌러 주세요':'';
+  box.innerHTML=`<div class="card"><h2>투자 방침</h2><small>최대 3개, 합계 100%까지. 새 방침은 1년간 이어집니다.</small></div>`+
+  (S.port.length?`<div class="card"><b>지금 투자를 n년 동안 이어가기</b><br><small>${S.port.map(x=>`${WAYS[x.i].n} ${x.p}%`).join(', ')}</small><div class="row">${[1,2,3,4,5].map(n=>`<button data-a="keep${n}">${n}년</button>`).join('')}</div></div>`:'')+
+  WAYS.map((w,i)=>w.need>S.peak?'':`<div class="card ${(i===1||i===2)&&S.draft[i]?'wide':''}"><b>${w.n}</b> <small>${SKILL[i]} ${Math.floor(S.sk[i])}<br>${i===1||i===2?'고른 종목 1~3개의 평균으로 계절마다 결산':i===0?'연 1회(봄) 이자 정산':pct(...odds(i,S.draft[i]||50))}</small><select data-w="${i}" aria-label="${w.n} 비율"><option value="0">투자 안 함</option>${RATE.map(r=>`<option value="${r}" ${S.draft[i]===r?'selected':''}>${r}%</option>`).join('')}</select>${(i===1||i===2)&&S.draft[i]?picker(i):''}</div>`).join('')+
+  `<p role="status">합계 ${sum}% ${why}</p><button class="go" data-a="confirm" ${why?'disabled':''}>이대로 투자하기</button>`}
+ else if(S.ask==='shop'){const o=offer(),aDone=+S.acted>=1,iDone=+S.itemBought>=1;
+  box.innerHTML=`<div class="card"><h2>${S.age}세의 소비</h2><small>올해 생활 1번(${+S.acted}/1), 아이템 1번(${+S.itemBought}/1)만 구매 가능. 보유 ${won(S.money)}</small></div><b>올해의 생활</b>`+
+  o.a.map(n=>{const a=ACTS[n];return`<button data-a="act${n}" ${aDone||a[1]>S.money?'disabled':''}>${a[0]} (${won(a[1])})<small>${fx(a.slice(2))}</small></button>`}).join('')+'<b>올해의 아이템</b>'+
+  o.i.map(n=>{const t=ITEMS[n];return`<button data-a="buy${n}" ${iDone||S.bought.includes(n)||t[1]>S.money?'disabled':''}>${t[0]} (${S.bought.includes(n)?'보유 중':won(t[1])})<small>${t[2]||'계절마다 '+fx(t.slice(5))}</small></button>`}).join('')+btn('다음으로','','next','go')}
+ else if(S.ask==='j'){
+  box.innerHTML=`<div class="card"><h2>${S.job?'직업 변경의 기회':'첫 갈림길'}</h2><p>능력치와 보유 자산에 따라 성공 확률이 올라갑니다. (현재 직업: ${S.job||'백수'})</p></div>`+
+  JOBS.map((x,i)=>{const p=jobOdds(i);return btn(x[0],`성공 확률 ${Math.round(p*100)}%<br>`+(i===9?'연 수입 없음. 성공하면 자산 +50%, 실패하면 −20%':`성공 시 연 ${won(x[2])}`+(p<1?` / 실패 시 연 ${won(x[3])}`:'')),'ev'+i)}).join('')}
+ else if(S.ask){const e=EV[S.ask];box.innerHTML=`<div class="card"><h2>${e[0]}</h2><p>${e[1]}</p></div>`+e.slice(2).map((c,i)=>{const P=f=>(f(c[2])?c[1]:0)+(f(c[3])?1-c[1]:0);
+  return btn(c[0],pct(P(m=>m>1),P(m=>m<1))+(c[1]<1&&c[2]===1&&c[3]===1?` (성공 확률 ${Math.round(c[1]*100)}%)`:''),'ev'+i)}).join('')}
+ else box.innerHTML=''}
+
+const AVATAR=`<svg viewBox="0 0 10 14" width="72" shape-rendering="crispEdges" role="img" aria-label="내 캐릭터"><path fill="#1b1410" d="M2 0h6v1h1v3H1V1h1z"/><path fill="#e8c4a0" d="M2 3h6v4H2z"/><path fill="#111" d="M3 4h1v1H3zM6 4h1v1H6z"/><path fill="#b9705f" d="M4 6h2v1H4z"/><path fill="#2fa368" d="M2 7h6v4H2zM1 7h1v3H1zM8 7h1v3H8z"/><path fill="#6f86a8" d="M2 11h2v3H2zM6 11h2v3H6zM4 11h2v1H4z"/></svg>`;
+const rows=a=>a.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
+
+function draw(){ensure();
+ // 주식창과 코인창 분리 후 오른 금액(상승률) 높은 순 정렬
+ const stocks = TK.map((t,n)=>({t,n,r:S.chg[n]||0})).filter(x=>x.t[1]===1).sort((a,b)=>b.r-a.r);
+ const coins = TK.map((t,n)=>({t,n,r:S.chg[n]||0})).filter(x=>x.t[1]===2).sort((a,b)=>b.r-a.r);
+ q('board-stock').innerHTML=rows(stocks.map(x=>[x.t[0],quote(x.n)]));
+ q('board-coin').innerHTML=rows(coins.map(x=>[x.t[0],quote(x.n)]));
+ q('who').textContent=`${S.age}세`;q('tt').textContent=title(S.money);q('money').textContent=won(S.money);
+ q('plan').textContent=`1위까지 ${won(Math.max(0,GOAL-S.money))}`;
+ q('stats').innerHTML=STATS.map(([k,n,d])=>`<div class="g ${(d>0?S[k]<25:S[k]>75)?'bad':''}"><span>${n}</span><i><b style="width:${S[k]}%"></b></i><span>${Math.round(S[k])}</span></div>`).join('');
+ q('info').innerHTML=rows([['직업',S.job||'백수'],['연애',S.married?'기혼':S.love?'연애 중':'미혼'],['집',S.house?'자가':'없음'],['월 저축',S.pay?won(S.pay/12):'없음']]);
+ q('bank').innerHTML=rows([['최고 자산',won(S.peak)],['시작 대비',(S.money/2000).toFixed(1)+'배']]);
+ q('port').innerHTML=rows(S.port.length?S.port.map(x=>[WAYS[x.i].n,x.p+'%']):[['투자','선택 대기']])+rows([['남은 기간',S.hold>0?S.hold+'년':'-']]);
+ q('skill').innerHTML=SKILL.map((n,i)=>`<div class="g"><span>${n}</span><i><b style="width:${S.sk[i]/30*100}%"></b></i><span>${Math.floor(S.sk[i])}</span></div>`).join('');
+ q('items').textContent=S.bought.map(n=>ITEMS[n][0]).join(', ')||'아직 없음';
+ q('map').innerHTML=Array.from({length:67},(_,i)=>`<i class="${23+i<S.age?'past':23+i===S.age?'cur':''}" title="${23+i}세"></i>`).join('');
+ q('pause').textContent=paused?'▶':'❚❚';
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===speed));
+ let age=0,n=0;q('feed').innerHTML=S.log.slice().reverse().map(l=>{let h='';if(l[0]!==age){age=l[0];n=0;h=`<h3>${age}세</h3>`}
+  const c=l[3]>0?'up':l[3]<0?'down':'';return h+`<div class="ln"><small>${++n}</small><p><span class="${c}">${l[2]}${l[3]?` <b>${l[3]>0?'+':'−'}${won(Math.abs(l[3]))}</b>`:''}</span></p></div>`}).join('');
+ q('feed').scrollTop=q('feed').scrollHeight}
+
+function play(){$.className='game';$.innerHTML=`<aside class="l"><section class="card who">${AVATAR}<div><h2>김백수</h2><dl id="info"></dl></div></section><section class="card"><dl id="bank"></dl></section><section class="card"><b>내 투자</b><dl id="port"></dl></section><section class="card" id="stats"></section></aside>
+ <div class="mid"><header><div class="top"><span class="big" id="who"></span><span><b id="tt"></b><br><small id="plan"></small></span><span class="big r" id="money"></span></div><div class="track"><b id="fill"></b></div><div class="seasons">${SEASON.map((n,i)=>`<span id="l${i}">${n}</span>`).join('')}</div>
+ <div class="ctl"><button id="pause" data-a="pause" aria-label="재생/멈춤"></button>${[1,2,4,8].map(s=>`<button data-s="${s}" data-a="spd${s}">${s}배</button>`).join('')}<button class="more" data-a="info">내 정보</button></div></header>
+ <div id="feed"></div><div id="ask"></div></div>
+ <aside class="r2"><section class="card"><b>주식 시세</b> <small>상승률 순</small><dl id="board-stock"></dl></section><section class="card"><b>코인 시세</b> <small>상승률 순</small><dl id="board-coin"></dl></section><section class="card"><b>투자 능력</b><div id="skill"></div></section><section class="card"><b>아이템</b><br><small id="items"></small></section><section class="card"><b>인생 지도</b> <small>한 칸 1년</small><div id="map"></div></section></aside>`;
+ acc=0;draw();ask();bar()}
+
+let acc=0,last=Date.now();
+function bar(){if(!q('fill'))return;const p=S.end?4:S.q+Math.min(1,acc/BEAT);
+ q('fill').style.transform=`scaleX(${p/4})`;for(let i=0;i<4;i++)q('l'+i).className=i===S.q?'now':''}
+function frame(){const now=Date.now(),dt=Math.min(now-last,500);last=now;
+ if(S&&q('fill')&&!paused&&!S.ask&&!S.end){acc+=dt*speed;
+  if(acc>=BEAT){acc=0;step();save();draw();if(S.ask||S.end){ask();scrollTo(0,0)}}bar()}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+function intro(){$.className='';const old=load();$.innerHTML=`<h1>개 백수에서<br>워랜버핏까지</h1><div class="story">
+<p>위병소를 나서던 날, 하늘은 쓸데없이 맑았다.<br>“이제 뭐든 할 수 있다.” 그렇게 믿었다. 딱 석 달 동안은.</p>
+<p>석 달 뒤, 나는 오후 두 시에 일어나는 사람이 되었다. 이력서는 열지 않았고, 배달 앱은 VIP가 됐다.</p>
+<p>“너 언제까지 그러고 살래?”<br>방문 너머 엄마의 목소리에 이불을 끌어올렸다. 휴대폰에는 동창의 입사 소식이 떠 있었다.</p>
+<p>그때 문자 한 통이 왔다.<br><b>[국군재정관리단] 적금 만기금 20,000,000원이 입금되었습니다.</b></p>
+<p>2,000만 원. 내 인생의 전 재산.<br>치킨 천 마리를 먹을 수도 있고, 중고차를 살 수도 있다.</p>
+<p>하지만 천장을 보다가 엉뚱한 생각이 들었다.<br>‘이걸 불려서, 세계에서 제일 부자가 되면?’</p>
+<p>엄마가 들었으면 등짝을 때렸을 것이다. 그래도 나는 증권 앱을 깔았다.</p></div>
+${btn('앰생시작','','new','go')}${old&&!old.end?btn(`이어하기 (${old.age}세, ${won(old.money)})`,'','load'):''}`}
+
+$.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(a==='new'){S={age:23,q:0,money:2000,peak:2000,broke:0,pay:0,hp:50,joy:50,st:50,es:50,port:[],draft:{},sk:Array(10).fill(0),bought:[],acted:0,itemBought:0,hold:0,nextJobAge:24,last:'',ask:'way',seen:[],log:[],end:null};paused=false;add('군적금 2,000만 원이 입금됐다. 앰생의 반격이 시작된다.');play()}
+ else if(a==='load'){S=Object.assign({es:50,itemBought:0,nextJobAge:S?S.age+3:24},load());paused=true;play()}
+ else if(a==='copy'){const t=`[개 백수에서 워랜버핏까지] ${S.end[0]}, ${S.age}세, 최고 자산 ${won(S.peak)}`;try{navigator.clipboard.writeText(t).then(()=>b.textContent='복사했어요',()=>b.textContent=t)}catch(e){b.textContent=t}return}
+ else if(a==='pause')paused=!paused;
+ else if(a==='info')$.classList.toggle('open');
+ else if(a.startsWith('spd'))speed=+a.slice(3);
+ else if(a.startsWith('tk')){const n=+a.slice(2),k=TK[n][1],l=S.dpick[k];if(l.includes(n)){if(l.length>1)S.dpick[k]=l.filter(x=>x!==n)}else if(l.length<3)l.push(n);ask()}
+ else if(a.startsWith('keep')){S.hold=+a.slice(4);S.ask=null;add(`지금 투자를 ${S.hold}년 더 이어가기로 했다.`);ask()}
+ else if(a==='confirm'){S.pick={1:[...S.dpick[1]],2:[...S.dpick[2]]};S.port=Object.entries(S.draft).map(([i,p])=>({i:+i,p}));S.hold=1;S.ask=null;add('방침: '+S.port.map(x=>WAYS[x.i].n+' '+x.p+'%').join(', '));ask()}
+ else if(a.startsWith('act')){const t=ACTS[+a.slice(3)];change(S.money-t[1],t[0]+'(으)로 올해를 챙겼다.');stat(...t.slice(2));S.acted=+S.acted+1;ask()}
+ else if(a.startsWith('buy')){const n=+a.slice(3),t=ITEMS[n];change(S.money-t[1],t[0]+' 구입.');S.bought.push(n);t[3].forEach(i=>S.sk[i]=Math.min(30,S.sk[i]+t[4]));S.itemBought=1;ask()}
+ else if(a==='next'){S.ask=S.hold<=0?'way':null;S.draft={};over();ask();scrollTo(0,0)}
+ else if(a.startsWith('ev')){const id=S.ask,k=+a.slice(2),c=EV[id][k+2],prob=id==='j'?jobOdds(k):c[1],ok=Math.random()<prob;
+  if(id==='j')S.job=ok||k===9?JOBS[k][4]:'아르바이트';if(id==='w'&&!k){S.job='전업투자자';S.pay=0}if(id==='l'&&ok)S.love=1;if(id==='m'&&k<2)S.married=1;if(id==='h'&&!k)S.house=1;
+  const after=S.money*(ok?c[2]:c[3]);change(after,ok?c[4]:c[5],prob<1?(ok?1:-1):Math.sign(Math.round(after-S.money)));if(c[6]!==undefined)S.pay=ok?c[6]:c[7]??c[6];S.ask='shop';over();ask();scrollTo(0,0)}
+ save();if(q('feed')){draw();bar()}};
+$.onchange=ev=>{const w=ev.target.dataset.w;if(w===undefined)return;const v=+ev.target.value;if(v)S.draft[w]=v;else delete S.draft[w];save();ask()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&q('feed')){paused=true;draw()}});
+intro();
+</script>
+</body>
+</html>
