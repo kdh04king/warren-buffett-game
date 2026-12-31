@@ -373,9 +373,11 @@ function jobTag(){
   return j ? j[8] : 'free';
 }
 const jobOdds=i=>{
-  const base=JOBS[i][1], avgSk=S.sk.reduce((a,b)=>a+b,0)/9;
-  const bonus=Math.min(0.35, avgSk*0.015 + Math.log10(Math.max(1,S.money/1000))*0.05);
-  return Math.min(0.99, base+bonus);
+  const base=JOBS[i][1], avgSk=S.sk.reduce((a,b)=>a+b,0)/6;
+  let bonus=Math.min(0.35, avgSk*0.02 + Math.log10(Math.max(1,S.money/1000))*0.05);
+  if(S.hp>=80) bonus+=0.05; else if(S.hp<25) bonus-=0.10;
+  if(S.es>=80) bonus+=0.08; else if(S.es<25) bonus-=0.05;
+  return Math.max(0.02, Math.min(0.99, base+bonus));
 };
 
 
@@ -586,41 +588,49 @@ function over(){const dead=S.hp<=0?'몸이 버티지 못했다.':(S.hl!==undefin
  else if(S.broke>3){sfxBad();S.end=['개인회생 엔딩','네 번째 빈 통장 앞에서 투자 앱을 지웠다.'];saveRank(S.name||'김백수',S.age,S.peak,false,S.money,false);}
  else if(S.age>=90){S.end=[`${title(S.money)} 엔딩`,`90세, 긴 투자 인생을 마쳤다. 남은 자산은 ${won(S.money)}.`];saveRank(S.name||'김백수',S.age,S.peak,false,S.money,false);}}
 
-const SKILL=['금융지식','종목분석','코인감각','인맥','사기감별','경영력','투자안목','협상력','미래통찰','역발상'];
+const SKILL=['금융지식','종목분석','코인감각','사기감별','투자안목','미래통찰'];
+const SKILL_DESC=[
+  '예금 이자↑ · 대출 금리↓',
+  '주식 수익률↑ · 상승 확률↑',
+  '코인 수익률↑ · 폭락 방어↑',
+  '리딩방·동업·사기 손실 감면',
+  '부동산 월세↑ · 창업/벤처 성공↑',
+  '다음 분기 뉴스 예보 확률↑'
+];
 const RATE=[10,20,30,50,70,80,90,100];
 const ITEMS=[
 ['최신 스마트폰',150,'종목분석·코인감각 +5',[1,2],5,0,0,0,0],
 ['경제신문 구독',50,'금융지식·종목분석 +4',[0,1],4,0,0,0,0],
-['헬스장 평생권',200,'코인감각 +3, 계절마다 체력 +1.5',[2],3,1.5,0,0,0],
+['헬스장 평생권',200,'코인감각 +3, 계절마다 체력 +1.5, 건강 +0.6',[2],3,1.5,0,0,0,0.6],
 ['고급 매트리스',300,'계절마다 스트레스 -1.5',[],0,0,0,-1.5,0],
 ['반려견',500,'계절마다 행복 +1.5',[],0,0,1.5,0,0],
-['골프채 세트',1000,'인맥·경영력·협상력 +4',[3,5,7],4,0,0,0,0],
-['AI 분석 서버',100000,'투자안목·협상력·미래통찰 +8',[6,7,8],8,0,0,0,0],
-['러닝화',12,'',[],0,1,0,0,0],
+['골프채 세트',1000,'사기감별·투자안목 +4',[3,4],4,0,0,0,0],
+['AI 분석 서버',100000,'종목분석·투자안목·미래통찰 +6',[1,4,5],6,0,0,0,0],
+['러닝화',12,'',[],0,1,0,0,0,0.4],
 ['통기타',40,'',[],0,0,1,0,0],
-['맞춤 정장',150,'인맥·협상력 +3',[3,7],3,0,0,0,1],
+['맞춤 정장',150,'사기감별·금융지식 +3',[0,3],3,0,0,0,1],
 ['안마의자',400,'',[],0,0,0,-1.8,0],
-['MBA 학위',5000,'경영력·협상력 +6',[5,7],6,0,0,0,1.2],
-['개인 주치의',30000,'',[],0,2.5,0,0,0],
+['MBA 학위',5000,'금융지식·투자안목 +6',[0,4],6,0,0,0,1.2],
+['개인 주치의',30000,'',[],0,2.5,0,0,0,1.8],
 ['한강뷰 펜트하우스',500000,'',[],0,0,1.5,-1.5,1.5]];
 const ACTS=[
-['동네 산책',1,10,0,0,0],
+['동네 산책',1,10,0,0,0,4],
 ['밤새 게임',3,0,14,0,0],
-['사우나',2,8,0,-10,0],
+['사우나',2,8,0,-10,0,3],
 ['한강 치맥',3,0,10,-6,0],
 ['봉사활동',5,0,0,0,16],
 ['마사지',12,0,0,-18,0],
 ['콘서트',18,0,18,0,0],
-['템플스테이',20,0,0,-20,10],
+['템플스테이',20,0,0,-20,10,4],
 ['오마카세',30,0,14,0,8],
 ['영어 학원',60,0,0,0,18],
 ['호캉스',70,10,0,-16,0],
 ['부모님 용돈',100,0,10,0,16],
-['보양식',50,18,0,0,0],
+['보양식',50,18,0,0,0,10],
 ['심리상담',100,0,0,-28,0],
-['종합검진·치료',200,28,0,0,0],
+['종합검진·치료',200,28,0,0,0,18],
 ['해외여행',400,0,26,-22,0],
-['지중해 크루즈',2000,12,28,0,0]];
+['지중해 크루즈',2000,12,28,0,0,6]];
 
 function drift(){const v=STATS.map(x=>(3+Math.floor(Math.random()*4))*x[2]*(Math.random()<.6?-1:1));stat(...v);setMsg(`올해의 변화: ${fx(v)}`)}
 function offer(){if(S.offer&&S.offer.age===S.age)return S.offer;const old=S.offer||{a:[],i:[]};
@@ -638,12 +648,15 @@ function invest(){const base=S.money;
   const w=WAYS[i],[g,l]=odds(i,p),r=Math.random(),sign=r<g?1:r<g+l?-1:0;
   const list=w.o.filter(x=>Math.sign(x[1]-1)===sign);let t=Math.random()*list.reduce((a,x)=>a+x[0],0);
   const o=list.find(x=>(t-=x[0])<0)||list[list.length-1];
-  let m=i===0?o[1]:Math.pow(o[1],.25);
-  if(m>1&&i!==0)m=1+(m-1)*(1+(S.sk[i]||0)*.01);
+  let m=i===0?(o[1]+(S.sk[0]||0)*0.0025):Math.pow(o[1],.25);
+  if(i===3||i===4){ if(m<1){ const save=Math.min(0.6,(S.sk[3]||0)*0.025); m=1-(1-m)*(1-save); } }
+  if(m>1&&i!==0){ const skIdx=(i>=5)?4:i; m=1+(m-1)*(1+(S.sk[skIdx]||0)*0.025); }
+  if(S.joy<25&&m>1) m=1+(m-1)*0.9;
   if(i===4&&sign<0)S.scamCnt=(S.scamCnt||0)+1;
   S.gain=(S.gain||0)+base*p/100*(m-1);
   change(S.money+base*p/100*(m-1),`[${w.n} ${p}%] ${o[2]}`);
-  S.sk[i]=Math.min(30,(S.sk[i]||0)+.5);
+  const trainIdx=i===0?0:(i===3||i===4)?3:4;
+  S.sk[trainIdx]=Math.min(30,(S.sk[trainIdx]||0)+.5);
   const k=p/100;if(sign<0)stat(0,-3.5*k,6*k,-1.5*k);if(sign>0)stat(0,2.5*k,-1.2*k,1.2*k);}
  if(S.pay)change(S.money+S.pay/4,'월급 저축',1,true)}
 
@@ -656,8 +669,9 @@ function loanInfo(){
   const baseAmt = Math.max(1000, Math.round(S.money * 0.2));
   const amt = Math.min(baseAmt, remain);
   // 1회차 1.5%, 이후 대출 버튼 누를 때마다 +10%p 증가 (100% 초과 시 대출 불가)
-  const rate = +(1.5 + (S.loanCnt || 0) * 10).toFixed(1);
-  const nextRate = +(1.5 + ((S.loanCnt || 0) + 1) * 10).toFixed(1);
+  const finDisc = Math.min(5, (S.sk[0]||0) * 0.25);
+  const rate = Math.max(0.5, +(1.5 + (S.loanCnt || 0) * 10 - finDisc).toFixed(1));
+  const nextRate = Math.max(0.5, +(1.5 + ((S.loanCnt || 0) + 1) * 10 - finDisc).toFixed(1));
   const blocked = (S.debt || 0) > 0 && rate > 100;
   return { maxLoan, remain, amt, rate, nextRate, blocked };
 }
@@ -692,7 +706,7 @@ function realEstateTick(){
  let totalRent=0,evMsg=null;
  S.props.forEach(p=>{
   const info=RE_LIST[p.idx], curScale=Math.max(p.buyScale||1,sc);
-  const rent3=Math.round(info[2]*3*curScale*(p.renov?1.3:1));
+  const rent3=Math.round(info[2]*3*curScale*(p.renov?1.3:1)*(1+(S.sk[4]||0)*0.03));
   const risk=p.renov?0.025:0.07, r=Math.random();
   if(r<risk*0.4){const cost=Math.round(S.rePrices[p.idx]*0.015);S.money=Math.max(0,S.money-cost);stat(0,-2,4,0);evMsg=[`${info[0]} 수리비 발생!`, -cost, -1];}
   else if(r<risk*0.75){stat(0,-2,3,0);evMsg=[`${info[0]} 세입자가 월세를 미납했다.`, 0, -1];}
@@ -714,13 +728,8 @@ function ensure(){
  if(!S.reMults)S.reMults=RE_LIST.map(()=>1);
  if(!S.props)S.props=[];
  if(!S.badges)S.badges=[];
- if(!S.news)S.news=S.nextNews||pick(NEWS_POOL);
- S.nextNews=pick(NEWS_POOL);
- const insight=((S.sk[0]||0)+(S.sk[1]||0)+(S.sk[8]||0))/3;
- if(insight>=4 && Math.random()<Math.min(0.85,0.2+insight*0.04)){
-   const isBad=S.nextNews.t.includes('⚠️');
-   add(`🔮 [정보 예보] 다음 분기 ${isBad?'악재':'호재'} 가능성 감지: "${S.nextNews.t.replace('⚠️ ','')}"`,0,isBad?-1:1);
- }
+ if(!S.news)S.news=pick(NEWS_POOL);
+ if(!S.nextNews)S.nextNews=pick(NEWS_POOL);
  if(!S.debt)S.debt=0;
  if(!S.loanCnt)S.loanCnt=0;
  if(!S.name)S.name='김백수';
@@ -738,7 +747,7 @@ function market(){
   const h=S.port.find(x=>x.i===k),bonus=(h?(.5-h.p/100)*.16:0)+(S.sk[k]||0)*.005;
   TK.forEach((t,n)=>{
    if(t[1]!==k)return;
-   let prob=t[3]+(S.pick[k].includes(n)?bonus:0)+(nfx[n]||0);
+   let prob=t[3]+(S.pick[k].includes(n)?bonus+(S.sk[k]||0)*0.006:0)+(nfx[n]||0);
    let up=Math.random()<Math.min(.92,Math.max(.08,prob));
    if((S.downRun[n]||0)>=3)prob+=0.15;
    const r=k===1?(up?t[4]:t[5])*Math.random()**2.5*0.45:up?t[4]*.08*((1-Math.random())**-.6-1):Math.random()<.03?0.6:t[5]*Math.random()**1.5*0.45;
@@ -753,7 +762,10 @@ function market(){
   if(i!==1&&i!==2)continue;
   const list=S.pick[i];
   let m=list.reduce((a,n)=>a+rate[n],0)/list.length;
-  if(m>0)m*=1+(S.sk[i]||0)*.01;
+  if(m>0)m*=1+(S.sk[i]||0)*0.025;
+  if(m>0 && S.st<=25) m*=1.05;
+  if(m>0 && S.joy<25) m*=0.90;
+  if(m<0 && i===2) m*=Math.max(0.5, 1-(S.sk[2]||0)*0.02);
   if(i===1)m=Math.min(10,m);
   const d=base*p/100*m,k=p/100;
   if(i===2&&d>0)S.coinProfit=(S.coinProfit||0)+d;
@@ -762,7 +774,13 @@ function market(){
   S.sk[i]=Math.min(30,(S.sk[i]||0)+0.5);
   if(d<0)stat(0,-3.5*k,6*k,-1.5*k);else stat(0,2.5*k,-1.2*k,1.2*k);
  }
- S.news=pick(NEWS_POOL);
+ S.news=S.nextNews||pick(NEWS_POOL);
+ S.nextNews=pick(NEWS_POOL);
+ const insight=(S.sk[5]||0);
+ if(insight>=3 && Math.random()<Math.min(0.90,0.25+insight*0.03)){
+   const isBad=S.nextNews.t.includes('⚠️');
+   add(`🔮 [정보 예보] 다음 분기 ${isBad?'악재':'호재'} 가능성 감지: "${S.nextNews.t.replace('⚠️ ','')}"`,0,isBad?-1:1);
+ }
 }
 const pc=r=>(r>=0?'+':'−')+Math.abs(Math.round(r*100))+'%';
 const quote=n=>`${S.px[n].toLocaleString()}원 <span class="${S.chg[n]>0?'up':S.chg[n]<0?'down':''}">${S.chg[n]?pc(S.chg[n]):''}</span>`;
@@ -773,8 +791,12 @@ function step(){
  market();invest();realEstateTick();debtTick();
  // 50세 이전 기본 소모 완화 (최소 50대 생존 밸런스)
  const debuffSt = (S.debuffs||[]).length * 1.2;
- const hlDrop = S.age<40?-0.2:S.age<60?-0.9:S.age<75?-1.6:-2.4;
- stat(S.age<50?-1.2:-3.2,-1.2,1.5+debuffSt,-0.9,hlDrop);
+ const hlDrop = S.age<40?0:S.age<60?-0.3:S.age<75?-0.7:-1.2;
+ const hpPerk = S.hl>=80 ? 1.5 : 0;
+ const stPerk = S.joy>=80 ? -1.5 : (S.hp<25 ? 2 : 0);
+ const esPerk = S.joy>=80 ? 1.5 : 0;
+ const hlPenalty = (S.st>=75 ? -1 : 0) + (S.joy<25 ? -0.5 : 0);
+ stat((S.age<50?-1.2:-3.2)+hpPerk,-1.2,1.5+debuffSt+stPerk,-0.9+esPerk,hlDrop+hlPenalty);
  // 건강 스탯이 낮고 스트레스가 높으면 중대 질환(체력·건강 동반 하락)
  if(S.st>=80 && (S.hl||80)<=45 && Math.random()<0.18){
    const cost=Math.round(Math.max(500,S.money*0.08));
@@ -971,7 +993,7 @@ function ask(){ensure();
   const why=!keys.length?'투자처의 비율을 골라 주세요':keys.length>3?'최대 3개까지입니다':sum>100?'합계가 100%를 넘었습니다':S.port.length&&same()?'같은 투자는 이어가기를 눌러 주세요':'';
   box.innerHTML=`<div class="card"><h2>투자 방침</h2><small>최대 3개, 합계 100%까지. 새 방침은 1년간 이어집니다.</small></div>`+
   (S.port.length?`<div class="card"><b>지금 투자를 n년 동안 이어가기</b><br><small>${S.port.map(x=>`${WAYS[x.i].n} ${x.p}%`).join(', ')}</small><div class="row">${[1,2,3,4,5].map(n=>`<button data-a="keep${n}">${n}년</button>`).join('')}</div></div>`:'')+
-  WAYS.map((w,i)=>w.need>S.peak?'':`<div class="card ${(i===1||i===2)&&S.draft[i]?'wide':''}"><b>${w.n}</b> <small>${SKILL[i]} ${Math.floor(S.sk[i]||0)}<br>${i===1||i===2?'고른 종목 1~3개의 평균으로 계절마다 결산':i===0?'연 1회(봄) 이자 정산':pct(...odds(i,S.draft[i]||50))}</small><select data-w="${i}" aria-label="${w.n} 비율"><option value="0">투자 안 함</option>${RATE.map(r=>`<option value="${r}" ${S.draft[i]===r?'selected':''}>${r}%</option>`).join('')}</select>${(i===1||i===2)&&S.draft[i]?picker(i):''}</div>`).join('')+
+  WAYS.map((w,i)=>w.need>S.peak?'':`<div class="card ${(i===1||i===2)&&S.draft[i]?'wide':''}"><b>${w.n}</b> <small>${SKILL[i===0?0:i===1?1:i===2?2:(i===3||i===4)?3:4]} ${Math.floor(S.sk[i===0?0:i===1?1:i===2?2:(i===3||i===4)?3:4]||0)}<br>${i===1||i===2?'고른 종목 1~3개의 평균으로 계절마다 결산':i===0?'연 1회(봄) 이자 정산':pct(...odds(i,S.draft[i]||50))}</small><select data-w="${i}" aria-label="${w.n} 비율"><option value="0">투자 안 함</option>${RATE.map(r=>`<option value="${r}" ${S.draft[i]===r?'selected':''}>${r}%</option>`).join('')}</select>${(i===1||i===2)&&S.draft[i]?picker(i):''}</div>`).join('')+
   `<p role="status">합계 ${sum}% ${why}</p><button class="go" data-a="confirm" ${why?'disabled':''}>이대로 투자하기</button>`}
  else if(S.ask==='shop'){const o=offer(),aDone=+S.acted>=1,iDone=+S.itemBought>=1,pScale=Math.max(1,Math.pow(S.money/5000,0.55));
   box.innerHTML=`<div class="card"><h2>${S.age}세의 소비</h2><small>올해 생활 1번(${+S.acted}/1), 아이템 1번(${+S.itemBought}/1)만 구매 가능. 보유 ${won(S.money)}</small></div><b>올해의 생활</b>`+
@@ -1034,7 +1056,7 @@ function draw(){ensure();
  q('info').innerHTML=rows([['직업',S.job||'백수'],['연애',S.married?'기혼':S.love?'연애 중':'미혼'],['월 저축',S.pay?won(S.pay/12):'없음']]);
  const nw=netWorth();q('bank').innerHTML=rows([['순자산',`<b class="${nw<0?'down':'up'}">${won(nw)}</b>`],['최고 자산',won(S.peak)],['시작 대비',(S.money/2000).toFixed(1)+'배']]);
  q('port').innerHTML=rows(S.port.length?S.port.map(x=>[WAYS[x.i].n,x.p+'%']):[['투자','선택 대기']])+rows([['남은 기간',S.hold>0?S.hold+'년':'-']]);
- q('skill').innerHTML=SKILL.map((n,i)=>`<div class="g"><span>${n}</span><i><b style="width:${(S.sk[i]||0)/30*100}%"></b></i><span>${Math.floor(S.sk[i]||0)}</span></div>`).join('');
+ q('skill').innerHTML=SKILL.map((n,i)=>`<div class="g" title="${SKILL_DESC[i]}"><span>${n}</span><i><b style="width:${(S.sk[i]||0)/30*100}%"></b></i><span>${Math.floor(S.sk[i]||0)}</span></div>`).join('');
  q('items').textContent=S.bought.map(n=>ITEMS[n][0]).join(', ')||'아직 없음';
  q('badges').innerHTML=(S.badges||[]).length?S.badges.map(b=>`<span class="badge">🏅 ${b}</span>`).join(''):'<small>아직 없음</small>';
  q('map').innerHTML=Array.from({length:67},(_,i)=>`<i class="${23+i<S.age?'past':23+i===S.age?'cur':''}" title="${23+i}세"></i>`).join('');
@@ -1120,7 +1142,7 @@ $.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.datase
       return;
     }
   }
-  S={name:nm,age:23,q:0,money:2000,peak:2000,broke:0,pay:0,hp:50,hl:80,joy:50,st:50,es:50,debt:0,loanCnt:0,port:[],draft:{},sk:Array(9).fill(0),bought:[],props:[],badges:[],news:pick(NEWS_POOL),rePrices:RE_LIST.map(x=>x[1]),reMults:RE_LIST.map(()=>1),acted:0,itemBought:0,hold:0,nextJobAge:24,holdYears:0,scamCnt:0,coinProfit:0,last:'',ask:'way',seen:[],log:[],end:null};
+  S={name:nm,age:23,q:0,money:2000,peak:2000,broke:0,pay:0,hp:50,hl:80,joy:50,st:50,es:50,debt:0,loanCnt:0,port:[],draft:{},sk:Array(6).fill(0),bought:[],props:[],badges:[],news:pick(NEWS_POOL),rePrices:RE_LIST.map(x=>x[1]),reMults:RE_LIST.map(()=>1),acted:0,itemBought:0,hold:0,nextJobAge:24,holdYears:0,scamCnt:0,coinProfit:0,last:'',ask:'way',seen:[],log:[],end:null};
   paused=false;add('군적금 2,000만 원이 입금됐다. 반격이 시작된다.');play()}
  else if(a==='load'){S=Object.assign({name:'김백수',es:50,debt:0,loanCnt:0,badges:[],itemBought:0,props:[],rePrices:RE_LIST.map(x=>x[1]),reMults:RE_LIST.map(()=>1),nextJobAge:24},load());paused=true;play()}
  else if(a==='changeway'){S.ask='way';S.draft={};paused=true;ask();scrollTo(0,0);return}
