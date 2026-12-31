@@ -258,6 +258,9 @@ function propValue(){
 function netWorth(){
   return Math.round(S.money + propValue() - (S.debt||0));
 }
+function investBase(){
+  return Math.max(0, Math.round(S.money + propValue()));
+}
 function moneyFeel(v){
   if(v<0) return '🚨 자본잠식 (빚이 자산보다 많음)';
   if(v<3000) return '🚗 중고 경차~사회초년생 시드';
@@ -485,7 +488,9 @@ const JOB_STORIES = {
   sea: [
     ['거친 파도를 가르며 참치를 건져 올렸다. 육지가 그립다.', [-2, 1, 2, 1]],
     ['선장님이 오늘도 “고기는 바다에 있다”며 소리쳤다.', [0, -1, 2, 0]],
-    ['밤하늘 별빛이 쏟아진다. 이 맛에 배 타나 싶다가도 뱃멀미가 온다.', [0, 2, -1, 0]],
+    ['귀항 후 정산서를 받아보니 수당은 짭짤하지만 성과급은 없다.', [0, 1, 0, 1]],
+    ['통신 두절 2주째, 주식 창을 못 보니 오히려 마음은 편하다.', [1, 1, -2, 0]],
+    ['장기 조업에 허리와 무릎이 쑤신다. 파스를 두 장 붙였다.', [-2, -1, 2, 0]],
     ['갑판에서 미끄러질 뻔했다. 안전모를 다시 고쳐 썼다.', [-1, 0, 2, 0]]
   ],
   rider: [
@@ -588,7 +593,9 @@ const RICH=[[1e5,'은행에서 VIP 라운지로 안내했다.'],[1e6,'연락 끊
 
 const EV={
 j:['직업 선택','어디서 새로운 발을 뗄까요?',...JOBS.map((x,i)=>[x[0],x[1],i===9?1.5:1,i===9?.8:1,i===9?'첫해부터 수익이 났다.':`${x[4]}이(가) 됐다. 해마다 ${won(x[2])}을 모은다.`,i===9?'수업료를 톡톡히 냈다.':`${x[0]}은(는) 뜻대로 안 됐다. 아르바이트로 버틴다.`,x[2],x[3]])],
-l:['소개팅','상대가 “투자하는 사람은 좀…”이라고 한다.',['솔직하게 다 말한다',.6,1,1,'솔직함이 통했다. 연애를 시작했다.','다음 연락은 없었다.'],['주말마다 시간을 쓴다',.85,.95,1,'사랑을 얻고 데이트비를 냈다.','돈도 사람도 나갔다.']],
+l:['소개팅 (직장인 지인 소개)','상대가 “투자하는 사람은 좀…”이라고 한다.',['솔직하게 다 말한다',.55,1.02,0.99,'솔직함이 통했다! 연애를 시작했다. [행복↑ 자존감↑]','다음 연락은 없었다. [행복↓ 자존감↓]'],['주말마다 정성을 쏟는다',.8,.95,.96,'사랑을 얻고 데이트비를 썼다. [행복↑ 스트레스↓]','돈도 사람도 나갔다. [행복↓ 스트레스↑]'],['관심 없다고 거절한다',1,1,1,'혼자서 차트 보는 게 편하다. (추후 재소개)', '']],
+l2:['소개팅 (동호회 매칭)','상대가 첫 만남부터 “재테크 철학이 뭐예요?”라고 묻는다.',['차트와 복리를 열변한다',.45,1.05,0.98,'상대가 투자 동반자가 됐다! [자존감↑ 행복↑]','부담스럽다며 먼저 일어났다. [자존감↓ 스트레스↑]'],['분위기를 맞추며 밥을 산다',.75,.96,.97,'자연스럽게 애프터가 잡혔다. [행복↑]','결제만 하고 연락이 끊겼다. [행복↓]'],['정중히 사양한다',1,1,1,'인연이 아니었다. 다음 기회를 기다린다. (추후 재소개)','']],
+l3:['소개팅 (부모님 주선)','상대가 “안정적인 직장과 집이 우선”이라며 눈치를 본다.',['자신감 있게 비전을 말한다',.5,1.04,0.99,'듬직하다며 호감을 얻었다! [자존감↑ 행복↑]','현실 감각이 없다며 차였다. [자존감↓ 스트레스↑]'],['선물과 데이트에 투자한다',.82,.94,.95,'마음을 사로잡았다! [행복↑]','호구만 잡히고 끝났다. [행복↓ 스트레스↑]'],['지금은 바쁘다고 넘긴다',1,1,1,'일단 시드 모으기에 집중한다. (추후 재소개)','']],
 m:['결혼 이야기','양가에서 날짜를 묻는다.',['식을 크게 올린다',.5,1.1,.85,'축의금이 넉넉했다.','예식비가 끝없이 나갔다.'],['작게 올리고 아낀다',1,.98,1,'둘이서 조촐하고 행복하게 올렸다.',''],['아직은 투자다',1,1,1,'혼자가 편하다고 스스로를 설득했다.','']],
 h:['내 집','집주인이 전세금을 올려 달라고 한다.',['대출받아 산다',.65,1.25,.85,'집값이 올랐다.','이자에 허덕였다.'],['전세로 버틴다',1,1,1,'시드를 지켰다.','']],
 w:['사표','상사가 “회사에 뼈를 묻으라”고 한다.',['사표를 던진다',.55,1.35,.85,'자유를 얻고 수익도 늘었다.','월급의 소중함을 알았다.',0],['조용히 다닌다',1,1,1,'월급은 계속 들어온다.','']],
@@ -601,7 +608,9 @@ tax:['국세청 세무조사','자산 규모가 커지며 종합소득세 및 �
 divorce:['이혼 소송 위기','배우자가 재산 분할을 요구하며 소장을 보냈다.',['원만히 합의한다',1,.82,1,'큰돈은 나갔지만 빠르게 정리했다.',''],['끝까지 법정 싸움한다',.45,.96,.7,'승소해 재산을 지켰다!','거액의 재산을 분할해 줬다.']],
 friend:['지인의 거액 부탁','오랜 친구가 사업이 망했다며 큰돈을 빌려달라고 한다.',['빌려준다',.25,1.25,.8,'친구가 재기해 이자까지 쳐서 갚았다!','친구가 연락을 끊고 잠적했다.'],['단호히 거절한다',1,1,1,'우정은 잃었지만 시드는 지켰다.','']],
 vip:['은행 VIP 라운지 초대','자산이 불어나자 은행 지점장이 직접 커피를 내어주며 프라이빗 펀드를 권한다.',['가입해본다',.65,1.28,.88,'VIP 전용 펀드가 큰 수익을 안겨줬다!','수수료만 비싸고 기대 이하였다.'],['조용히 사양한다',1,1,1,'내 돈은 내가 굴리는 게 마음 편하다.','']],
-rival_flip:['동창 김철수의 태세 전환','자산을 추월하자 김철수가 갑자기 “야, 밥 한번 사게. 요즘 뭐 사냐?”며 연락했다.',['쿨하게 한 끼 얻어먹는다',1,1.03,1,'철수가 눈치를 보며 소고기를 샀다. 통쾌하다!',''],['바쁘다고 정중히 거절한다',1,1,1,'감정이 상하지 않게 거리를 두었다.','']],
+rival_flip:['동창 김철수의 소고기 대접','자산을 추월하자 김철수가 “야, 밥 한번 사게. 요즘 뭐 사냐?”며 연락했다.',['쿨하게 소고기 얻어먹는다',1,1.02,1,'철수가 눈치를 보며 소고기를 샀다. 통쾌하다! [자존감↑ 행복↑]',''],['투자 노하우를 살짝 공유한다',.65,1.10,.93,'철수가 감탄하며 고급 정보를 돌려줬다!','정보가 새어나가 손해를 봤다.'],['바쁘다고 정중히 거절한다',1,1,1,'감정이 상하지 않게 거리를 두었다.','']],
+rival_flip2:['동창 김철수의 공동 투자 제안','김철수가 “우리 둘이 시드 합쳐서 크게 한 번 터뜨리자”며 제안한다.',['하이리스크 공동 투자 참여',.45,1.32,.75,'대박이 터졌다! 철수와 함께 축배를 들었다.','사업이 엎어지며 큰 손실을 봤다.'],['거절하고 혼자 굴린다',1,1,1,'친구 사이에 돈 얽히는 건 위험하다.','']],
+rival_flip3:['동창 김철수의 인맥 모임 초대','김철수가 “상위 1% 자산가 모임인데 같이 가자”며 참가비를 요구한다.',['참가비 내고 인맥을 만든다',.6,1.12,.92,'귀인을 만나 좋은 딜을 소개받았다!','허세 가득한 모임이었다. 시간과 돈만 날렸다.'],['사양하고 조용히 쉰다',1,1,1,'쓸데없는 지출을 막았다. [스트레스↓]','']],
 senior_tip:['선배의 수상한 비밀 제안','친한 선배가 “비상장 코인이 있는데 둘만 알자”며 2년 뒤를 기약하자고 한다.',['거액을 맡겨본다',.4,2.2,.6,'2년 뒤, 상장 소식과 함께 선배가 은인이 됐다!','2년 뒤, 선배가 잠수 탔다. 단톡방이 터졌다.'],['정중히 거절한다',1,1,1,'의심스러운 제안에는 흔들리지 않았다.','']],
 insider:['은밀한 내부자 찌라시','정체불명의 지인이 "다음 분기에 바이오·코인이 폭등한다"며 귀띔한다.',['거액을 베팅한다',.38,2.4,.55,'찌라시가 진짜였다! 폭발적인 수익을 거뒀다.','함정이었다. 설거지 물량을 그대로 받았다.'],['무시하고 지나간다',1,1,1,'위험한 정보에는 손을 대지 않았다.','']]
 };
@@ -693,7 +702,7 @@ function odds(i,p){const w=WAYS[i],sum=f=>w.o.filter(x=>f(x[1])).reduce((a,x)=>a
  const d=g&&l?(.5-p/100)*.16+(S.sk[i]||0)*.005:0,win=Math.min(g+l,Math.max(g/2,g+d));return[win,g+l-win]}
 const pct=(g,l)=>{g=Math.round(g*100);l=Math.round(l*100);return`<span class="up">벌 확률 ${g}%</span> / <span class="down">잃을 확률 ${l}%</span> / 본전 ${Math.max(0,100-g-l)}%`};
 
-function invest(){const base=S.money;
+function invest(){const base=investBase();
  for(const {i,p} of S.port){
   if(i===1||i===2)continue;
   if(i===0&&S.q!==0)continue;
@@ -811,7 +820,7 @@ function market(){
    if(S.px[n]<t[2]*.01)S.px[n]=t[2];
   });
  });
- const base=S.money;
+ const base=investBase();
  for(const {i,p} of S.port){
   if(i!==1&&i!==2)continue;
   const list=S.pick[i];
@@ -882,10 +891,17 @@ function step(){
     add(`🤝 헤드헌팅 제안 수락! 연 저축액이 35% 점프했다. (${won(S.pay)})`,0,1);
   }
  }
- if(jobObj&&jobObj[5]&&S.pay>0&&Math.random()<0.6){
-  const bonus=Math.round(S.pay*(0.2+Math.random()*0.4));
-  S.money+=bonus;S.peak=Math.max(S.peak,S.money);
-  add(`회사에서 연말 성과급이 지급됐다!`,bonus,1);
+ if(jobObj&&S.pay>0){
+  const jTag=jobObj[8];
+  if(jTag==='office'&&Math.random()<0.6){
+   const bonus=Math.round(S.pay*(0.2+Math.random()*0.4));
+   S.money+=bonus;S.peak=Math.max(S.peak,S.money);
+   add(`회사에서 연말 성과급이 지급됐다!`,bonus,1);
+  } else if(jTag==='rider'&&Math.random()<0.55){
+   const bonus=Math.round(S.pay*(0.15+Math.random()*0.25));
+   S.money+=bonus;S.peak=Math.max(S.peak,S.money);
+   add(`성수기 배달 프로모션(콜 폭주 보너스)을 받았다!`,bonus,1);
+  }
  }
  S.hold--;S.acted=0;S.itemBought=0;drift();over();if(S.end)return;
  WAYS.forEach((x,i)=>{if(x.need&&S.peak>=x.need&&!S.seen.includes(i)){S.seen.push(i);add(`새 투자처가 열렸다: ${x.n}`)}});
@@ -893,7 +909,8 @@ function step(){
  if(!S.gainBy)S.gainBy={dep:0,stock:0,coin:0,biz:0,rent:0};
  if(S.maxDebt===undefined)S.maxDebt=S.debt||0;
  if(S.money>=1e5&&!S.flags.vip){S.flags.vip=1;S.ask='vip';return;}
- if(S.beatRival&&!S.flags.rivalFlip){S.flags.rivalFlip=1;S.ask='rival_flip';return;}
+ if(S.beatRival&&!S.flags.rivalFlip){S.flags.rivalFlip=1;S.ask=pick(['rival_flip','rival_flip2','rival_flip3']);return;}
+ if(!S.love&&!S.married&&S.age>=28&&S.age>=(S.nextDateAge||28)){S.ask=pick(['l','l2','l3']);return;}
  if(S.age>=29&&!S.flags.seniorTip){S.flags.seniorTip=1;S.ask='senior_tip';return;}
  if(S.money>=1e5&&Math.random()<0.25){S.ask=S.married&&Math.random()<0.35?'divorce':pick(['tax','friend']);return}
  const canJobChange=S.age>=24&&S.age>=(S.nextJobAge||24);
@@ -1060,6 +1077,14 @@ function ask(){ensure();
   const note=S.money>=2e6?'<br><small style="color:var(--brand)">✨ 200억 돌파로 하위 직업(회사원·배달·원양어선)을 졸업했습니다!</small>':'';
   box.innerHTML=`<div class="card"><h2>${S.job?'직업 변경의 기회':'첫 갈림길'}</h2><p>현재 자산(${won(S.money)})에 맞는 포지션이 열렸습니다. (현재: ${S.job||'백수'})${note}</p></div>`+
   idxs.map(i=>{const x=JOBS[i],p=jobOdds(i);return btn(x[0],`성공 확률 ${Math.round(p*100)}%<br>`+(i===9?'연 수입 없음. 성공하면 자산 +50%, 실패하면 −20%':`성공 시 연 ${won(x[2])}`+(p<1?` / 실패 시 연 ${won(x[3])}`:'')),'ev'+i)}).join('')}
+ else if(S.ask==='divorce'){
+  const yrs=Math.max(0,S.age-(S.marriedAge||S.age));
+  const settlePct=Math.min(50,+(3+yrs*1.8).toFixed(1));
+  const losePct=Math.min(60,+(5+yrs*2.5).toFixed(1));
+  box.innerHTML=`<div class="card"><h2>이혼 소송 위기 (결혼 ${yrs}년차)</h2><p>배우자가 재산 분할을 요구하며 소장을 보냈다. 결혼 연차에 따라 위자료 비율이 달라진다.</p></div>`+
+  btn('원만히 합의한다',`확정 재산 분할 −${settlePct}% (남은 자산 ${(100-settlePct).toFixed(1)}%)`,'ev0')+
+  btn('끝까지 법정 싸움한다',`<span class="up">승소 45%</span> (재산 방어) / <span class="down">패소 55%</span> (−${losePct}%)`,'ev1');
+ }
  else if(S.ask){const e=EV[S.ask];box.innerHTML=`<div class="card"><h2>${e[0]}</h2><p>${e[1]}</p></div>`+e.slice(2).map((c,i)=>{const P=f=>(f(c[2])?c[1]:0)+(f(c[3])?1-c[1]:0);
   return btn(c[0],pct(P(m=>m>1),P(m=>m<1))+(c[1]<1&&c[2]===1&&c[3]===1?` (성공 확률 ${Math.round(c[1]*100)}%)`:''),'ev'+i)}).join('')}
  else box.innerHTML=''}
@@ -1246,7 +1271,25 @@ $.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.datase
  else if(a.startsWith('buy')){const n=+a.slice(3),t=ITEMS[n],pr=Math.round(t[1]*Math.max(1,Math.pow(S.money/5000,0.55)));change(S.money-pr,t[0]+' 구입.');flushMsg();S.bought.push(n);t[3].forEach(i=>S.sk[i]=Math.min(30,(S.sk[i]||0)+t[4]));S.itemBought=1;ask()}
  else if(a==='next'){S.ask=S.hold<=0?'way':null;S.draft={};over();ask();scrollTo(0,0)}
  else if(a.startsWith('ev')){const id=S.ask,k=+a.slice(2),c=EV[id][k+2],prob=id==='j'?jobOdds(k):c[1],ok=Math.random()<prob;
-  if(id==='j')S.job=ok||k===9?JOBS[k][4]:'아르바이트';if(id==='w'&&!k){S.job='전업투자자';S.pay=0}if(id==='l'&&ok)S.love=1;if(id==='m'&&k<2)S.married=1;if(id==='h'&&!k)S.house=1;
+  if(id==='j')S.job=ok||k===9?JOBS[k][4]:'아르바이트';
+  if(id==='w'&&!k){S.job='전업투자자';S.pay=0}
+  if(id==='l'||id==='l2'||id==='l3'){
+   if(k<2&&ok){S.love=1;stat(0,10,-6,8);}
+   else{S.love=0;S.nextDateAge=S.age+(Math.random()<.5?2:3);if(k<2)stat(0,-6,6,-5);}
+  }
+  if(id==='m'&&k<2){S.married=1;S.marriedAge=S.age;}
+  if(id==='h'&&!k)S.house=1;
+  if(id==='divorce'){
+   const yrs=Math.max(0,S.age-(S.marriedAge||S.age));
+   const settleRatio=Math.min(0.50,0.03+yrs*0.018);
+   const loseRatio=Math.min(0.60,0.05+yrs*0.025);
+   const mult=k===0?(1-settleRatio):(ok?0.96:(1-loseRatio));
+   const msg=k===0?`결혼 ${yrs}년차 원만 합의 (재산 ${(settleRatio*100).toFixed(1)}% 분할)`:(ok?`승소해 재산을 지켰다!`:`결혼 ${yrs}년차 법정 패소 (재산 ${(loseRatio*100).toFixed(1)}% 분할)`);
+   change(S.money*mult,msg,ok&&k===1?1:-1);
+   S.married=0;S.love=0;S.marriedAge=null;S.nextDateAge=S.age+3;
+   flushMsg();S.ask='shop';over();ask();scrollTo(0,0);
+   save();if(q('feed')){draw();bar()}return;
+  }
   const after=S.money*(ok?c[2]:c[3]);change(after,ok?c[4]:c[5],prob<1?(ok?1:-1):Math.sign(Math.round(after-S.money)));flushMsg();if(c[6]!==undefined)S.pay=ok?c[6]:c[7]??c[6];S.ask='shop';over();ask();scrollTo(0,0)}
  save();if(q('feed')){draw();bar()}};
 $.onchange=ev=>{const w=ev.target.dataset.w;if(w===undefined)return;const v=+ev.target.value;if(v)S.draft[w]=v;else delete S.draft[w];save();ask()};
