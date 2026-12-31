@@ -232,9 +232,10 @@ async function loadRanks(){
         : '<small>아직 워랜버핏 달성자가 없습니다!</small>';
     }
 
+    const POOR_RESET_TS = 1798691322685;
     if(poorBox){
       const poorList = all
-        .filter(x=>!x.clear)
+        .filter(x=>!x.clear && (x.ts||0) >= POOR_RESET_TS)
         .sort((a,b)=>((a.net??a.money??a.peak??0)-(b.net??b.money??b.peak??0)) || (a.age||99)-(b.age||99))
         .slice(0,10);
       poorBox.innerHTML = poorList.length
