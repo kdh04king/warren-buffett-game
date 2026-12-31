@@ -657,7 +657,7 @@ function invest(){const base=S.money;
   change(S.money+base*p/100*(m-1),`[${w.n} ${p}%] ${o[2]}`);
   const trainIdx=i===0?0:(i===3||i===4)?3:4;
   S.sk[trainIdx]=Math.min(30,(S.sk[trainIdx]||0)+.5);
-  const k=p/100;if(sign<0)stat(0,-3.5*k,6*k,-1.5*k);if(sign>0)stat(0,2.5*k,-1.2*k,1.2*k);}
+  const k=p/100;if(sign<0)stat(0,-1.2*k,2*k,-0.5*k);if(sign>0)stat(0,1.5*k,-1*k,0.8*k);}
  if(S.pay)change(S.money+S.pay/4,'월급 저축',1,true)}
 
 // ===== 대출 한도 / 금리 계산 헬퍼 =====
@@ -772,7 +772,7 @@ function market(){
   S.gain=(S.gain||0)+d;
   change(S.money+d,`[${WAYS[i].n} ${p}%] ${SEASON[S.q]} 결산: ${list.map(n=>TK[n][0]+' '+pc(rate[n])).join(', ')}`);
   S.sk[i]=Math.min(30,(S.sk[i]||0)+0.5);
-  if(d<0)stat(0,-3.5*k,6*k,-1.5*k);else stat(0,2.5*k,-1.2*k,1.2*k);
+  if(d<0)stat(0,-1.2*k,2*k,-0.5*k);else stat(0,1.5*k,-1*k,0.8*k);
  }
  S.news=S.nextNews||pick(NEWS_POOL);
  S.nextNews=pick(NEWS_POOL);
@@ -790,13 +790,13 @@ function step(){
  pendingMsg=null;
  market();invest();realEstateTick();debtTick();
  // 50세 이전 기본 소모 완화 (최소 50대 생존 밸런스)
- const debuffSt = (S.debuffs||[]).length * 1.2;
+ const debuffSt = (S.debuffs||[]).length * 0.5;
  const hlDrop = S.age<40?0:S.age<60?-0.3:S.age<75?-0.7:-1.2;
- const hpPerk = S.hl>=80 ? 1.5 : 0;
- const stPerk = S.joy>=80 ? -1.5 : (S.hp<25 ? 2 : 0);
- const esPerk = S.joy>=80 ? 1.5 : 0;
- const hlPenalty = (S.st>=75 ? -1 : 0) + (S.joy<25 ? -0.5 : 0);
- stat((S.age<50?-1.2:-3.2)+hpPerk,-1.2,1.5+debuffSt+stPerk,-0.9+esPerk,hlDrop+hlPenalty);
+ const hpPerk = S.hl>=80 ? 1.0 : 0;
+ const stPerk = S.joy>=80 ? -1.0 : (S.hp<25 ? 1.0 : 0);
+ const esPerk = S.joy>=80 ? 1.0 : 0;
+ const hlPenalty = (S.st>=75 ? -0.5 : 0) + (S.joy<25 ? -0.3 : 0);
+ stat((S.age<50?-0.5:-1.4)+hpPerk,-0.3,0.4+debuffSt+stPerk,-0.2+esPerk,hlDrop+hlPenalty);
  // 건강 스탯이 낮고 스트레스가 높으면 중대 질환(체력·건강 동반 하락)
  if(S.st>=80 && (S.hl||80)<=45 && Math.random()<0.18){
    const cost=Math.round(Math.max(500,S.money*0.08));
