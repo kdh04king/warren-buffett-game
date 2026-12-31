@@ -188,6 +188,7 @@ async function saveRank(name, age, peak, clear, money, dead){
   }
 }
 
+let existingNames = new Set();
 async function loadRanks(){
   const nonBox = q('rank-list-non');
   const winBox = q('rank-list');
@@ -204,6 +205,7 @@ async function loadRanks(){
       return;
     }
     const all = Object.values(data).filter(x=>x && typeof x==='object');
+    existingNames = new Set(all.map(x => String(x.name || '').trim().toLowerCase()).filter(Boolean));
 
     if(nonBox){
       const nonList = all
@@ -1078,7 +1080,7 @@ function intro(){$.className='intro';const old=load();$.innerHTML=`
 <p>그때 문자 한 통이 왔다.<br><b>[국군재정관리단] 적금 만기금 20,000,000원이 입금되었습니다.</b></p>
 <p>2,000만 원. 내 인생의 전 재산.<br>‘이걸 불려서, 세계에서 제일 부자가 되면?’</p></div>
 <label for="player-name"><small>주인공 이름</small></label>
-<input type="text" id="player-name" maxlength="10" placeholder="김백수" value="김백수">
+<input type="text" id="player-name" maxlength="10" placeholder="닉네임을 입력하세요 (필수)">
 ${btn('앰생시작','','new','go')}${old&&!old.end?btn(`이어하기 (${old.name||'김백수'}, ${old.age}세, ${won(old.money)})`,'','load'):''}
 </div>
 <div class="rank-grid">
@@ -1098,7 +1100,26 @@ ${btn('앰생시작','','new','go')}${old&&!old.end?btn(`이어하기 (${old.nam
 loadRanks();}
 
 $.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a;
- if(a==='new'){const nameInput=q('player-name');const nm=(nameInput&&nameInput.value.trim())||'김백수';
+ if(a==='new'){
+  const nameInput = q('player-name');
+  const nm = nameInput ? nameInput.value.trim() : '';
+  if(nameInput){
+    if(!nm){
+      alert('랭킹 구분을 위해 주인공 이름을 꼭 입력해 주세요!');
+      nameInput.focus();
+      return;
+    }
+    if(nm === '김백수'){
+      alert('"김백수" 말고 다른 이름을 입력해 주세요!');
+      nameInput.focus();
+      return;
+    }
+    if(existingNames.has(nm.toLowerCase())){
+      alert('이미 랭킹에 등록된 이름입니다. 다른 이름을 입력해 주세요!');
+      nameInput.focus();
+      return;
+    }
+  }
   S={name:nm,age:23,q:0,money:2000,peak:2000,broke:0,pay:0,hp:50,hl:80,joy:50,st:50,es:50,debt:0,loanCnt:0,port:[],draft:{},sk:Array(9).fill(0),bought:[],props:[],badges:[],news:pick(NEWS_POOL),rePrices:RE_LIST.map(x=>x[1]),reMults:RE_LIST.map(()=>1),acted:0,itemBought:0,hold:0,nextJobAge:24,holdYears:0,scamCnt:0,coinProfit:0,last:'',ask:'way',seen:[],log:[],end:null};
   paused=false;add('군적금 2,000만 원이 입금됐다. 반격이 시작된다.');play()}
  else if(a==='load'){S=Object.assign({name:'김백수',es:50,debt:0,loanCnt:0,badges:[],itemBought:0,props:[],rePrices:RE_LIST.map(x=>x[1]),reMults:RE_LIST.map(()=>1),nextJobAge:24},load());paused=true;play()}
