@@ -259,25 +259,50 @@ function netWorth(){
   return Math.round(S.money + propValue() - (S.debt||0));
 }
 function moneyFeel(v){
-  if(v<0) return '자본잠식 (빚이 자산보다 많음)';
-  if(v<3000) return '중고 경차~사회초년생 시드';
-  if(v<10000) return '아반떼~그랜저 풀옵션 1대';
-  if(v<50000) return '포르쉐·지방 아파트 1채';
-  if(v<1e5) return '서울 외곽 아파트 1채';
-  if(v<5e5) return '강남 아파트 1~2채';
-  if(v<1e6) return '강남 꼬마빌딩 1채';
-  if(v<1e7) return '프로야구 구단급 자산';
-  if(v<1e8) return '대기업 본사 빌딩 1채';
-  if(v<1e9) return '중소도시 1년 예산';
-  if(v<GOAL) return '국가 단위 거대 자본';
-  return '워랜버핏과 맞다이 가능';
+  if(v<0) return '🚨 자본잠식 (빚이 자산보다 많음)';
+  if(v<3000) return '🚗 중고 경차~사회초년생 시드';
+  if(v<10000) return '🚘 아반떼~그랜저 풀옵션 1대';
+  if(v<50000) return '🏠 포르쉐·지방 아파트 1채';
+  if(v<1e5) return '🏙️ 서울 외곽 아파트 1채';
+  if(v<5e5) return '💎 강남 아파트 1~2채';
+  if(v<1e6) return '🏢 강남 꼬마빌딩 1채';
+  if(v<1e7) return '⚾ 프로야구 구단급 자산';
+  if(v<1e8) return '🏦 대기업 본사 빌딩 1채';
+  if(v<1e9) return '🏛️ 중소도시 1년 예산';
+  if(v<GOAL) return '🌍 국가 단위 거대 자본';
+  return '👑 워랜버핏과 맞다이 가능';
+}
+function moneyFeelColor(v){
+  if(v<0) return '#ff6b75';
+  if(v<3000) return '#97a69f';
+  if(v<10000) return '#7dd3fc';
+  if(v<50000) return '#6ea8ff';
+  if(v<1e5) return '#38bdf8';
+  if(v<5e5) return '#2fa368';
+  if(v<1e6) return '#10b981';
+  if(v<1e7) return '#f59e0b';
+  if(v<1e8) return '#fb923c';
+  if(v<1e9) return '#c084fc';
+  if(v<GOAL) return '#f472b6';
+  return '#ffd700';
 }
 
 const won=v=>{v=Math.round(v);if(v===0)return'0원';const neg=v<0;v=Math.abs(v);const s=neg?'-':'';const j=Math.floor(v/1e8),e=Math.floor(v%1e8/1e4),m=v%1e4;
  if(j)return s+j.toLocaleString()+'조'+(e?' '+e.toLocaleString()+'억':'')+' 원';
  if(e)return s+e.toLocaleString()+'억'+(m?' '+m.toLocaleString()+'만':'')+' 원';return s+m.toLocaleString()+'만 원'};
-const TITLES=[[0,'개백수'],[1e4,'억대 개미'],[1e5,'동네 큰손'],[1e6,'슈퍼개미'],[1e7,'자산운용가'],[1e8,'조 단위 거물'],[1e9,'재계의 큰손'],[1e10,'글로벌 억만장자'],[GOAL,'워랜버핏']];
+const TITLES=[
+  [0,'🥲 개백수','#94a3b8'],
+  [1e4,'🐜 억대 개미','#38bdf8'],
+  [1e5,'💰 동네 큰손','#2fa368'],
+  [1e6,'🔥 슈퍼개미','#f59e0b'],
+  [1e7,'📈 자산운용가','#fb923c'],
+  [1e8,'🏛️ 조 단위 거물','#a855f7'],
+  [1e9,'🦁 재계의 큰손','#ec4899'],
+  [1e10,'🌍 글로벌 억만장자','#06b6d4'],
+  [GOAL,'👑 워랜버핏','#ffd700']
+];
 const title=v=>TITLES.filter(t=>v>=t[0]).pop()[1];
+const titleColor=v=>TITLES.filter(t=>v>=t[0]).pop()[2];
 
 // ===== 뉴스 속보 & 테마 장세 =====
 const NEWS_POOL=[
@@ -1080,8 +1105,12 @@ function draw(){ensure();
  q('board-coin').innerHTML=rows(coins.map(x=>[x.t[0],quote(x.n)]));
  q('avatar-box').innerHTML=getAvatar(S.money);
  q('char-name').textContent=S.name;
- q('who').textContent=`${S.age}세`;q('tt').textContent=title(S.money);q('money').textContent=won(S.money);
- q('plan').textContent=`${moneyFeel(netWorth())} · 1위까지 ${won(Math.max(0,GOAL-S.money))}`;
+ const nwTop=netWorth(), grossTop=Math.round(S.money+propValue());
+ q('who').textContent=`${S.age}세`;
+ q('tt').textContent=title(S.money);q('tt').style.color=titleColor(S.money);
+ q('money').textContent=`순 ${won(nwTop)}`;q('money').className=`big ${nwTop<0?'down':''}`;
+ if(q('money-total'))q('money-total').textContent=`총 ${won(grossTop)}`;
+ q('plan').innerHTML=`<span style="color:${moneyFeelColor(nwTop)};font-weight:700">${moneyFeel(nwTop)}</span> · 1위까지 ${won(Math.max(0,GOAL-S.money))}`;
  q('news-bar').textContent=`📰 속보: ${S.news?S.news.t:'평온한 시장 흐름'}`;
  q('stats').innerHTML=STATS.map(([k,n,d])=>`<div class="g ${(d>0?S[k]<25:S[k]>75)?'bad':''}"><span>${n}</span><i><b style="width:${S[k]}%"></b></i><span>${Math.round(S[k])}</span></div>`).join('');
  q('info').innerHTML=rows([['직업',S.job||'백수'],['연애',S.married?'기혼':S.love?'연애 중':'미혼'],['월 저축',S.pay?won(S.pay/12):'없음']]);
@@ -1110,7 +1139,7 @@ function draw(){ensure();
  q('feed').scrollTop=q('feed').scrollHeight}
 
 function play(){$.className='game';$.innerHTML=`<aside class="l"><section class="card who"><div id="avatar-box"></div><div><h2 id="char-name"></h2><dl id="info"></dl></div></section><section class="card"><dl id="bank"></dl><div id="debuff-box"></div></section><section class="card"><b>라이벌 · 동창 김철수</b><div id="rival-panel"></div></section><section class="card"><b>대출 / 레버리지</b><div id="debt-panel"></div></section><section class="card"><b>부동산 투자</b><div id="re-panel"></div></section><section class="card"><b>내 투자</b><dl id="port"></dl></section><section class="card" id="stats"></section></aside>
- <div class="mid"><header><div class="top"><span class="big" id="who"></span><span><b id="tt"></b><br><small id="plan"></small></span><span class="big r" id="money"></span></div><div class="track"><b id="fill"></b></div><div class="seasons">${SEASON.map((n,i)=>`<span id="l${i}">${n}</span>`).join('')}</div>
+ <div class="mid"><header><div class="top"><span class="big" id="who"></span><span><b id="tt"></b><br><small id="plan"></small></span><div class="r" style="text-align:right;line-height:1.15"><span class="big" id="money"></span><div style="font-size:.76rem;color:var(--sub);font-family:'IBM Plex Sans KR',sans-serif;margin-top:2px" id="money-total"></div></div></div><div class="track"><b id="fill"></b></div><div class="seasons">${SEASON.map((n,i)=>`<span id="l${i}">${n}</span>`).join('')}</div>
  <div class="news-bar" id="news-bar"></div>
  <div class="ctl"><button id="pause" data-a="pause" aria-label="재생/멈춤"></button>${[1,2,4,8].map(s=>`<button data-s="${s}" data-a="spd${s}">${s}배</button>`).join('')}<button data-a="changeway" style="max-width:74px;font-size:.78rem">투자변경</button><button id="sfx-btn" data-a="sfx" style="max-width:44px">🔊</button><button class="more" data-a="info">내 정보</button></div></header>
  <div id="feed"></div><div id="ask"></div></div>
