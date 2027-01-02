@@ -304,8 +304,8 @@ const TITLES=[
   [1e10,'🌍 글로벌 억만장자','#06b6d4'],
   [GOAL,'👑 워랜버핏','#ffd700']
 ];
-const title=v=>TITLES.filter(t=>v>=t[0]).pop()[1];
-const titleColor=v=>TITLES.filter(t=>v>=t[0]).pop()[2];
+const title=v=>(TITLES.filter(t=>v>=t[0]).pop()||TITLES[0])[1];
+const titleColor=v=>(TITLES.filter(t=>v>=t[0]).pop()||TITLES[0])[2];
 
 // ===== 뉴스 속보 & 테마 장세 =====
 const NEWS_POOL=[
@@ -1191,8 +1191,10 @@ let acc=0,last=Date.now();
 function bar(){if(!q('fill'))return;const p=S.end?4:S.q+Math.min(1,acc/BEAT);
  q('fill').style.transform=`scaleX(${p/4})`;for(let i=0;i<4;i++)q('l'+i).className=i===S.q?'now':''}
 function frame(){const now=Date.now(),dt=Math.min(now-last,500);last=now;
- if(S&&q('fill')&&!paused&&!S.ask&&!S.end){acc+=dt*speed;
-  if(acc>=BEAT){acc=0;step();save();if(S.end){renderEnd();scrollTo(0,0);return;}draw();if(S.ask){ask();scrollTo(0,0)}}bar()}
+ try{
+  if(S&&q('fill')&&!paused&&!S.ask&&!S.end){acc+=dt*speed;
+   if(acc>=BEAT){acc=0;step();save();if(S.end){renderEnd();scrollTo(0,0);return;}draw();if(S.ask){ask();scrollTo(0,0)}}bar()}
+ }catch(e){console.error('frame error:',e);}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
@@ -1305,7 +1307,6 @@ $.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.datase
    change(S.money*mult,msg,ok&&k===1?1:-1);
    S.married=0;S.love=0;S.marriedAge=null;S.nextDateAge=S.age+3;
    flushMsg();S.ask='shop';over();ask();scrollTo(0,0);
-   save();if(q('feed')){draw();bar()}return;
   }
   const after=S.money*(ok?c[2]:c[3]);change(after,ok?c[4]:c[5],prob<1?(ok?1:-1):Math.sign(Math.round(after-S.money)));flushMsg();if(c[6]!==undefined)S.pay=ok?c[6]:c[7]??c[6];S.ask='shop';over();ask();scrollTo(0,0)}
  save();if(q('feed')){draw();bar()}};
